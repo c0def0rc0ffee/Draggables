@@ -4,7 +4,7 @@
 -->
 # Building from source
 
-There is no release yet, so building from source is the way to run Draggables.
+Packaged builds are on the project's Releases page on GitHub; building from source is the way to run Draggables anywhere else.
 
 ## What it needs
 

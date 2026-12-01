@@ -2,6 +2,10 @@
 
 One line per build, newest first. Dates are day, month, year.
 
+## 1.5.3, 01/12/2026
+
+- The README and the building guide point to the Releases page, where 1.5.2 is published with a .deb and a zip.
+
 ## 1.5.2, 01/12/2026
 
 - A new README: a banner, a short clip of the boxes at work, a screenshot of the settings window, a feature list and badges. Every menu, setting and command is now described in docs/USING.md.
