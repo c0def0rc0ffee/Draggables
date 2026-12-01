@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  <summary>
+  Source of docs/screenshots/banner.png, the 1280 by 320 banner at the top of
+  the README: the name and one line on what Draggables is, on the left, and
+  three tiles on the right showing what the program does.
+  </summary>
+  <remarks>
+  Flat navy, the same for GitHub's light and dark pages. The tiles are drawn
+  by hand in the program's own shapes, not captured: a box with its title bar
+  over a grid of files (teal, the colour of the mark in data/icons), a box
+  rolled up to its title bar with a dashed outline where its body was (amber),
+  and a file carried along a dotted path from one box to another (sky blue).
+  The lettering is real text in Noto Sans, so the PNG depends on that face
+  being installed when it is exported; the README shows the PNG, never this
+  file. To export it again, render it at its own size, for example with
+  ffmpeg's librsvg decoder:
+    ffmpeg -i banner-source.svg -frames:v 1 banner.png
+  The social preview uses the same tiles at another size and is made from a
+  copy of this file, not from this file itself.
+  </remarks>
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="Draggables, boxes of files on the KDE Plasma 6 desktop">
+  <title>Draggables, boxes of files on the KDE Plasma 6 desktop</title>
+  <defs>
+    <!-- A file as a page with its top right corner folded, 20 by 26. -->
+    <path id="page" d="M0 0 h14 l6 6 v20 h-20 z"/>
+  </defs>
+
+  <rect x="0" y="0" width="1280" height="320" fill="#0d162b"/>
+
+  <text x="80" y="162" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="84" font-weight="700" fill="#f0f4fa">Draggables</text>
+  <text x="83" y="208" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="25" fill="#94a3b8">Boxes of files on the KDE Plasma 6 desktop</text>
+
+  <!-- Tile 1: a box with a teal title bar over a grid of files. -->
+  <g transform="translate(680 80)">
+    <rect width="160" height="160" rx="18" fill="#08101f"/>
+    <rect x="20" y="24" width="120" height="112" rx="8" fill="#16233b"/>
+    <rect x="20" y="24" width="120" height="24" rx="8" fill="#26a69a"/>
+    <rect x="20" y="36" width="120" height="12" fill="#26a69a"/>
+    <text x="30" y="41" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#f0f4fa">Work</text>
+    <g fill="#5fc4b8">
+      <use href="#page" x="36" y="58"/><use href="#page" x="70" y="58"/><use href="#page" x="104" y="58"/>
+      <use href="#page" x="36" y="96"/><use href="#page" x="70" y="96"/>
+    </g>
+    <g fill="#3d6f78">
+      <rect x="33" y="87" width="26" height="3" rx="1.5"/><rect x="67" y="87" width="26" height="3" rx="1.5"/><rect x="101" y="87" width="26" height="3" rx="1.5"/>
+      <rect x="33" y="125" width="26" height="3" rx="1.5"/><rect x="67" y="125" width="26" height="3" rx="1.5"/>
+    </g>
+  </g>
+
+  <!-- Tile 2: a box rolled up to its amber title bar. -->
+  <g transform="translate(860 80)">
+    <rect width="160" height="160" rx="18" fill="#08101f"/>
+    <rect x="20" y="52" width="120" height="76" rx="8" fill="none" stroke="#f2a93b" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="5 5"/>
+    <rect x="20" y="32" width="120" height="24" rx="8" fill="#f2a93b"/>
+    <text x="30" y="49" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#0d162b">Photos</text>
+    <polyline points="68,104 80,92 92,104" fill="none" stroke="#f2a93b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Tile 3: a file carried from one box to another. -->
+  <g transform="translate(1040 80)">
+    <rect width="160" height="160" rx="18" fill="#08101f"/>
+    <rect x="14" y="78" width="56" height="62" rx="6" fill="#16233b"/>
+    <rect x="14" y="78" width="56" height="16" rx="6" fill="#4a9fe0"/>
+    <rect x="14" y="86" width="56" height="8" fill="#4a9fe0"/>
+    <rect x="90" y="78" width="56" height="62" rx="6" fill="#16233b"/>
+    <rect x="90" y="78" width="56" height="16" rx="6" fill="#4a9fe0"/>
+    <rect x="90" y="86" width="56" height="8" fill="#4a9fe0"/>
+    <use href="#page" x="32" y="104" fill="#4a9fe0" fill-opacity="0.35"/>
+    <path d="M42 100 Q80 18 118 100" fill="none" stroke="#4a9fe0" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <use href="#page" x="70" y="40" fill="#4a9fe0"/>
+    <path d="M84 56 v18 l4.5 -4.5 l3.5 7.5 l3 -1.5 l-3.5 -7.5 h6 z" fill="#f0f4fa" stroke="#08101f" stroke-width="1"/>
+  </g>
+</svg>

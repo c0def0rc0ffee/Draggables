@@ -2,6 +2,10 @@
 
 One line per build, newest first. Dates are day, month, year.
 
+## 1.5.2, 01/12/2026
+
+- A new README: a banner, a short clip of the boxes at work, a screenshot of the settings window, a feature list and badges. Every menu, setting and command is now described in docs/USING.md.
+
 ## 1.5.1, 01/12/2026
 
 - Published under the GNU General Public License, version 3. The zip carries the licence text, and a .deb is now built beside it.

@@ -1,3 +1,7 @@
+<!--
+  <summary>How to build, test, run and package Draggables from source, and how the tree is laid out.</summary>
+  <remarks>The README links here and never copies these steps. Using the program is in USING.md.</remarks>
+-->
 # Building from source
 
 There is no release yet, so building from source is the way to run Draggables.
@@ -44,3 +48,17 @@ dev/run.sh               # build, test, then start with three demo boxes
 ## Packaging
 
 `./build-zip.sh` builds a release outside the project folder, runs the tests on it, and writes a zip for one user and a `.deb` into `Draggables Dist/`, with the source in `Draggables Git/`. The zip's `install.sh` installs for one user without root. The `.deb` is built only once a licence file exists in the project, because a package carries a copyright file that names it.
+
+## Project layout
+
+| Folder | Holds |
+|---|---|
+| `src/` | The program: C++ for the logic that is tested, QML for drawing |
+| `tests/` | Unit tests |
+| `data/` | The launcher entry template, the icons, and a per user install script for packaged builds |
+| `dev/` | Scripts for building and running while developing |
+| `docs/` | Building, using it, the manual checklist, and the README's images with the banner's source |
+
+`dev/phase0/` is a small separate program, built only on request, that checked before the boxes were written that Plasma would draw a surface beneath its windows and let files be dropped on it. It is not part of the program.
+
+Comments in the code that cite `PLAN.md` or `JOURNAL.md` refer to the plan and the work record, which are kept outside this repository, as is the backlog.

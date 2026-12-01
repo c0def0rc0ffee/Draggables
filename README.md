@@ -1,10 +1,24 @@
-<p align="center"><img src="data/icons/draggables-banner.svg" width="100%" alt="Draggables: titled boxes of files on the KDE Plasma desktop"></p>
+<!--
+  <summary>The front page of the repository: what Draggables is, how to try it, and where the detail lives.</summary>
+  <remarks>Kept short on purpose. Every menu, setting and command is in docs/USING.md, building in docs/BUILDING.md. The images live in docs/screenshots/, with the banner's source beside it.</remarks>
+-->
+<p align="center"><img src="docs/screenshots/banner.png" width="100%" alt="Draggables banner: the name Draggables and the line Boxes of files on the KDE Plasma 6 desktop, beside three tiles: a box with a teal title bar over a grid of files, a box rolled up to its amber title bar, and a file being dragged from one blue box to another"></p>
 
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="#using-it">Using it</a> · <a href="docs/BUILDING.md">Building</a> · <a href="docs/MANUAL-CHECKS.md">Manual checks</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="docs/USING.md">Using it</a> · <a href="docs/BUILDING.md">Building</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-Titled, shaded boxes on your KDE Plasma desktop, each showing the files of one folder. Drag files between them and in from the file manager, roll a box up to its title, and hide the lot with one command.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.5.2-blue" alt="Version 1.5.2">
+  <img src="https://img.shields.io/badge/licence-GPL%20v3-green" alt="GPL version 3 licence">
+  <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white" alt="C++20">
+  <img src="https://img.shields.io/badge/Qt-6.8%2B-41CD52?logo=qt&logoColor=white" alt="Qt 6.8 or newer">
+  <img src="https://img.shields.io/badge/platform-KDE%20Plasma%206%20Wayland-1D99F3?logo=kdeplasma&logoColor=white" alt="KDE Plasma 6 on Wayland only">
+</p>
 
-Status: version 1.5.1, early. You build it from source, or install a packaged zip with its install.sh.
+Draggables puts titled, shaded boxes on the KDE Plasma desktop, each showing the files of one folder, for anyone who keeps a working set of files on the desktop and wants them grouped instead of scattered.
+
+Tested on KDE Plasma 6.6 with Qt 6.10, on one screen. Version 1.5.2, early: there is no release yet, so build it from source as below.
+
+<p align="center"><img src="docs/screenshots/hero.gif" width="640" alt="Three Draggables boxes on a desktop. A file is dragged from the Projects box into the Reading box, the Photos box rolls up to its title bar and back down, then every box hides and comes back"></p>
 
 ## Quick start
 
@@ -15,40 +29,32 @@ sudo bash dev/install-build-deps.sh
 dev/run.sh
 ```
 
-- The first line installs the build tools. It is for Ubuntu or Kubuntu only; on other distributions install the equivalents listed in [docs/BUILDING.md](docs/BUILDING.md).
-- `dev/run.sh` needs no root. It builds outside the project folder, runs the tests, and starts with three demo boxes over folders under the system temp directory, so nothing in your home is touched.
-- Run it without demo boxes to use your own settings file; see the building guide.
+- The first line installs the build tools on Ubuntu or Kubuntu. For other distributions see [docs/BUILDING.md](docs/BUILDING.md).
+- `dev/run.sh` needs no root. It builds outside the project folder, runs the tests and starts with three demo boxes over temporary folders, so nothing in your home is touched.
+
+## Features
+
+- Titled boxes, each showing one folder's files as icons.
+- Drag files between boxes, or in from the file manager.
+- Move a box by its title bar; resize it from any edge or corner.
+- Double click the title bar to roll a box up to its title.
+- Hide every box and bring them back with one command, a shortcut or the tray entry.
+- Hide Plasma's desktop icons and chosen panels along with the boxes, if you like.
+- Colours, opacity, border, title font and title bar height, for every box or just one.
+- A settings window, and a plain text settings file you can edit by hand.
+
+<p align="center"><img src="docs/screenshots/settings.png" width="560" alt="The Draggables settings window open at Appearance, with colour swatches and opacity sliders for the box body, title bar and border"></p>
 
 ## Using it
 
-- Right click a box's title bar for Rename, Choose folder, Title bar at the bottom, Appearance, Remove box, and the Draggables submenu with New box, Hide all, Settings and Quit Draggables.
-- Drag the title bar to move a box, any edge or corner to resize it, and double click the title bar to roll it up to its title. The title bar can sit at the bottom of a box instead of the top, box by box.
-- Drag a file to another box to move it there. A file dragged in from the file manager or any other program is moved into the box, not copied. Right click a file for Open, Open containing folder and Move to wastebasket.
-- Double click empty space inside a box to hide everything. Bring it back from the tray entry, the Draggables submenu, the keyboard shortcut below, or `draggables --show`.
-- While it runs, Draggables has an entry in Plasma's system tray. Left click it for the settings window, double click it to hide or show everything, and right click it for Hide all or Show all, New box, Settings and Quit Draggables.
-- Settings on the Draggables submenu, or a left click on the tray entry, opens the settings window, laid out in sections down its left. Appearance sets body colour and opacity, title bar colour and opacity, the border's colour, opacity and width, the title font and the title bar's height for every box; the file names under the icons follow the title font. A box too short for a taller title bar grows to fit, keeping its top edge. Boxes gives any one box its own look, and Appearance on a box's menu opens it with that box chosen. About shows the version. New box, under the sections, makes a box.
-- Under Hiding and starting in the settings window, hiding can take Plasma's desktop icons with it, and any ticked panel switches to auto hide while everything is hidden. Showing again puts the icons back in their places and the panels back as they were. Start when I log in switches starting with the session on and off.
-- `draggables --toggle` hides or shows every box. Bind it to a Plasma global shortcut (System Settings, Shortcuts, Add Command) to hide and show the desktop boxes from the keyboard. `draggables --show` shows everything again, `draggables --settings` opens the settings window, `draggables --quit` stops it, and starting it again while it runs opens the Draggables menu.
-- Settings live in `~/.config/draggables/draggablesrc` and take effect when you save the file. The settings window writes the same file, so hand edits keep working.
+- Right click a box's title bar for its menu, or a file for Open and Move to wastebasket.
+- A file dragged in from another program is moved into the box, not copied.
+- Double click empty space in a box to hide everything.
+- `draggables --toggle` hides or shows every box. Bind it in System Settings, Shortcuts, Add Command.
+- Plasma draws its own desktop icons beneath the boxes, so a box placed over them hides them. Turn them off in the desktop settings, or let Draggables hide them with the boxes.
 
-Plasma's own desktop icons are drawn beneath the boxes, so a box placed over them hides them. Draggables shows the contents of folders and cannot group Plasma's icons, so consider turning them off in the desktop settings, or tick Also hide Plasma's desktop icons to hide them along with the boxes. Plasma's show desktop hides the boxes while it is active.
-
-## Project layout
-
-| Folder | Holds |
-|---|---|
-| `src/` | The program: C++ for the logic that is tested, QML for drawing |
-| `tests/` | Unit tests |
-| `data/` | The launcher entry template and a per user install script for packaged builds |
-| `dev/` | Scripts for building and running while developing |
-| `docs/` | Building, and the manual checklist |
-
-`dev/phase0/` is a small separate program, built only on request, that checked before the boxes were written that Plasma would draw a surface beneath its windows and let files be dropped on it. It is not part of the program.
-
-Comments in the code that cite `PLAN.md` or `JOURNAL.md` refer to the plan and the work record, which are kept outside this repository, as is the backlog.
-
-What a person has checked so far is listed in [docs/MANUAL-CHECKS.md](docs/MANUAL-CHECKS.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
+Every menu, setting and command is in [docs/USING.md](docs/USING.md).
 
 ## Licence
 
-GNU General Public License, version 3. The full text is in [LICENSE](LICENSE).
+GNU General Public License, version 3, in [LICENSE](LICENSE). Hand checks are listed in [docs/MANUAL-CHECKS.md](docs/MANUAL-CHECKS.md) and changes in [CHANGELOG.md](CHANGELOG.md).
