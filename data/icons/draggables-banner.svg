@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  <summary>
+  The banner for the top of the README: the mark beside the name and one
+  line saying what Draggables is.
+  </summary>
+  <remarks>
+  On its own black panel so that it looks the same on a light page and a dark
+  one. The lettering is ordinary text in whatever plain sans serif face the
+  viewer has, not outlines, so it stays sharp and can be read by a screen
+  reader; the exact letter shapes therefore vary a little from one machine to
+  the next. The mark is draggables.svg drawn again at eleven sixteenths of its
+  size, centred at (140, 120), without its black disc because the panel is
+  already black; see that file for the rule behind the tiles. The numbers
+  below are that rule worked out at this scale; change the rule there, not
+  single tiles here.
+  </remarks>
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="960" height="240" role="img" aria-label="Draggables, titled boxes of files on the KDE Plasma desktop">
+  <title>Draggables, titled boxes of files on the KDE Plasma desktop</title>
+  <rect x="0" y="0" width="960" height="240" rx="28" fill="#000000"/>
+  <rect x="112.50" y="51.25" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="133.12" y="51.25" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="153.75" y="51.25" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="91.88" y="71.88" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="112.50" y="71.88" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="133.12" y="71.88" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="153.75" y="71.88" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="174.38" y="71.88" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="71.25" y="92.50" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="91.88" y="92.50" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="112.50" y="92.50" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="133.12" y="92.50" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="153.75" y="92.50" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="174.38" y="92.50" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="195.00" y="92.50" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="71.25" y="113.12" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="91.88" y="113.12" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="112.50" y="113.12" width="13.75" height="13.75" rx="3.44" fill="#1e7d73"/>
+  <rect x="133.12" y="113.12" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="153.75" y="113.12" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="174.38" y="113.12" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="195.00" y="113.12" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="71.25" y="133.75" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="91.88" y="133.75" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="112.50" y="133.75" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="133.12" y="133.75" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="153.75" y="133.75" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="174.38" y="133.75" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="195.00" y="133.75" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="91.88" y="154.38" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="112.50" y="154.38" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="133.12" y="154.38" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="153.75" y="154.38" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="174.38" y="154.38" width="13.75" height="13.75" rx="3.44" fill="#26a69a"/>
+  <rect x="112.50" y="175.00" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="133.12" y="175.00" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <rect x="153.75" y="175.00" width="13.75" height="13.75" rx="3.44" fill="#3a3a3a"/>
+  <text x="270" y="124" font-family="sans-serif" font-size="68" font-weight="bold" fill="#ffffff">Draggables</text>
+  <text x="272" y="172" font-family="sans-serif" font-size="26" fill="#b2dfdb">Titled boxes of files on the KDE Plasma desktop</text>
+</svg>

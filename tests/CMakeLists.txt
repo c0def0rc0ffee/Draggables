@@ -1,0 +1,36 @@
+# <summary>
+# Unit tests for the core library, run by ctest. A red suite never packages
+# (PLAN.md section 7).
+# </summary>
+# <remarks>
+# Each tst_*.cpp is one Qt Test executable linking draggables-core only, so
+# the tests run on a build host with no display; tst_traymenu and
+# tst_trayclicks link draggables-tray instead and run on the offscreen
+# platform. tst_foldermodel writes under a temporary folder and waits on a file system watcher, so it is the slow one, still seconds.
+# tst_fileops moves and copies real files, all inside a temporary folder, and
+# tst_boxsettings reads and writes settings files there too.
+# tst_plasmadesktop drives PlasmaDesktop through a fake script runner, never
+# the real desktop, and tst_hideoptions covers the hiding keys of the settings
+# file (PLAN.md section 13, phase 14); both were written from the headers alone,
+# apart from tests marked in their remarks as added after review.
+# </remarks>
+find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+
+foreach(test tst_icongrid tst_boxlist tst_boxgeometry tst_appearance tst_foldermodel tst_fileops tst_boxsettings tst_plasmadesktop tst_hideoptions tst_borders tst_titleheight)
+    qt_add_executable(${test} ${test}.cpp)
+    target_link_libraries(${test} PRIVATE draggables-core Qt6::Test)
+    add_test(NAME ${test} COMMAND ${test})
+endforeach()
+
+# The tray menu needs a widgets application; the offscreen platform lets it run
+# with no display, like the rest.
+qt_add_executable(tst_traymenu tst_traymenu.cpp)
+target_link_libraries(tst_traymenu PRIVATE draggables-tray Qt6::Test)
+add_test(NAME tst_traymenu COMMAND tst_traymenu)
+set_tests_properties(tst_traymenu PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The tray click timing, on the same library and platform (PLAN.md section 14.2a).
+qt_add_executable(tst_trayclicks tst_trayclicks.cpp)
+target_link_libraries(tst_trayclicks PRIVATE draggables-tray Qt6::Test)
+add_test(NAME tst_trayclicks COMMAND tst_trayclicks)
+set_tests_properties(tst_trayclicks PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

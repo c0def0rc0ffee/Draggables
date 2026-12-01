@@ -1,0 +1,25 @@
+# <summary>
+# The launcher entry, installed to the applications folder. Starting it when
+# Draggables already runs opens the desktop menu in the running instance.
+# </summary>
+# <remarks>
+# "@DRAGGABLES_EXEC@" is replaced with the installed program's path: by CMake
+# for the system install, by install.sh for a per user one. Version=1.5 is
+# the Desktop Entry specification version, not the program's;
+# X-Draggables-Version carries that, from the VERSION file. Whatever installs
+# this file strips these comment lines first. The autostart entry under the
+# user's config is a different file, written by the program itself. The icon
+# is named, not given as a path: the desktop finds draggables.svg in its icon
+# folders, where CMake and install.sh put it.
+# </remarks>
+[Desktop Entry]
+Type=Application
+Name=Draggables
+Comment=Titled boxes on the desktop, each showing the files of one folder
+Exec=@DRAGGABLES_EXEC@
+Icon=draggables
+Terminal=false
+Categories=Utility;
+X-KDE-StartupNotify=false
+Version=1.5
+X-Draggables-Version=@PROJECT_VERSION@

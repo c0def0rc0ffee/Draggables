@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  <summary>
+  The Draggables application icon: a lattice of small rounded tiles on a black
+  disc, with two overlapping square groups of nine lit in teal and the rest
+  left dim.
+  </summary>
+  <remarks>
+  Chosen by the owner on 30th November 2026 (PLAN.md section 12). The tiles
+  are the files on a desktop and the two lit groups are two boxes: files
+  grouped rather than scattered, which is what the program does. The lattice
+  is seven by seven at a pitch of 30 centred on the disc, each tile 20 wide
+  with corners of radius 5; a tile is drawn only if its whole square lies
+  inside a circle of radius 118, which drops three tiles at each corner,
+  twelve of the forty nine, leaving thirty seven. Counting rows
+  and columns from 0 at the top left, the back group is columns 1 to 3 by rows
+  1 to 3 in the darker teal and the front group is columns 3 to 5 by rows 3
+  to 5 in the brighter teal, so they share the centre tile, which the front
+  group owns. The numbers below are that rule worked out; change the rule, not
+  single tiles, and change the same figures in the banner, which draws the
+  mark again.
+
+  Only plain rectangles and one circle are used on purpose: the desktop's icon
+  renderer does not support clipping, masks or blur. This file is the single
+  source for the desktop; it scales it, and no bitmap copies are kept. At 16
+  pixels the lattice blurs into a textured disc with a brighter patch off
+  centre, which is accepted. The teal is the project's accent colour, chosen
+  to sit beside Wobbledock's orange as the same construction in another hue.
+  </remarks>
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Draggables</title>
+  <circle cx="128" cy="128" r="120" fill="#000000"/>
+  <rect x="88" y="28" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="118" y="28" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="148" y="28" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="58" y="58" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="88" y="58" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="118" y="58" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="148" y="58" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="178" y="58" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="28" y="88" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="58" y="88" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="88" y="88" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="118" y="88" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="148" y="88" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="178" y="88" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="208" y="88" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="28" y="118" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="58" y="118" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="88" y="118" width="20" height="20" rx="5" fill="#1e7d73"/>
+  <rect x="118" y="118" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="148" y="118" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="178" y="118" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="208" y="118" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="28" y="148" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="58" y="148" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="88" y="148" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="118" y="148" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="148" y="148" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="178" y="148" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="208" y="148" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="58" y="178" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="88" y="178" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="118" y="178" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="148" y="178" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="178" y="178" width="20" height="20" rx="5" fill="#26a69a"/>
+  <rect x="88" y="208" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="118" y="208" width="20" height="20" rx="5" fill="#3a3a3a"/>
+  <rect x="148" y="208" width="20" height="20" rx="5" fill="#3a3a3a"/>
+</svg>
