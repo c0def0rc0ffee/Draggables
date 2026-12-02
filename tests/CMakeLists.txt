@@ -13,10 +13,14 @@
 # the real desktop, and tst_hideoptions covers the hiding keys of the settings
 # file (PLAN.md section 13, phase 14); both were written from the headers alone,
 # apart from tests marked in their remarks as added after review.
+# tst_spec_updaterules and tst_updaterules cover the updater's rules, text in
+# and text out with no network, and tst_updatekeys the two settings keys
+# beside them (PLAN.md section 17, phase 23).
 # </remarks>
 find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 
-foreach(test tst_icongrid tst_boxlist tst_boxgeometry tst_appearance tst_foldermodel tst_fileops tst_boxsettings tst_plasmadesktop tst_hideoptions tst_borders tst_titleheight)
+foreach(test tst_icongrid tst_boxlist tst_boxgeometry tst_appearance tst_foldermodel tst_fileops tst_boxsettings tst_plasmadesktop tst_hideoptions tst_borders tst_titleheight
+        tst_spec_updaterules tst_updaterules tst_updatekeys)
     qt_add_executable(${test} ${test}.cpp)
     target_link_libraries(${test} PRIVATE draggables-core Qt6::Test)
     add_test(NAME ${test} COMMAND ${test})

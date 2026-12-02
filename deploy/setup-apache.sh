@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
+# <summary>
 # One time Apache setup for Draggables. Idempotent, run with sudo:
 #   sudo ./deploy/setup-apache.sh
-# Creates the docroot owned by rob so every later build can mirror without sudo.
+# Creates the docroot owned by whoever ran sudo, so every later build can
+# mirror without sudo.
+# </summary>
+# <remarks>
+# From the project template and unused here: Draggables serves nothing, so
+# no build mirrors to a docroot. The owner is taken from SUDO_USER, which
+# sudo sets to the name of the person who ran it, so no name is written in
+# this file. Run as root without sudo it stops, having nobody to give the
+# docroot to.
+# </remarks>
 set -euo pipefail
 
 name="draggables"
-owner="rob"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
+owner="${SUDO_USER:-}"
+[ -n "$owner" ] && [ "$owner" != "root" ] || { echo "run with sudo from your own account, so the docroot can be yours" >&2; exit 1; }
 
 install -d -o "$owner" -g www-data -m 2775 "/var/www/html/$name"
 echo "docroot ready: /var/www/html/$name"

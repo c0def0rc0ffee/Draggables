@@ -2,7 +2,8 @@
 # Builds the Draggables program and the core library the tests share.
 # </summary>
 # <remarks>
-# draggables-core holds BoxList, IconGrid, FolderModel, FileOps, BoxSettings and PlasmaDesktop: Qt Core,
+# draggables-core holds BoxList, IconGrid, FolderModel, FileOps, BoxSettings, PlasmaDesktop and UpdateRules
+# (the updater's rules, text in and text out, PLAN.md section 17): Qt Core,
 # Gui and D-Bus (PlasmaDesktop's runner talks to plasmashell; the tests replace it), no Quick, so the unit tests link it and run without a display. The program adds InputMask and the
 # QML, compiled into the binary as the module "Draggables". The QML files
 # live under qml/ for tidiness and are aliased to the module root, because
@@ -20,6 +21,7 @@ add_library(draggables-core STATIC
     FolderModel.cpp FolderModel.h
     IconGrid.cpp IconGrid.h
     PlasmaDesktop.cpp PlasmaDesktop.h
+    UpdateRules.cpp UpdateRules.h
 )
 target_include_directories(draggables-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 find_package(Qt6 6.8 REQUIRED COMPONENTS DBus)
@@ -33,7 +35,10 @@ add_library(draggables-tray STATIC TrayMenu.cpp TrayMenu.h TrayClicks.cpp TrayCl
 target_include_directories(draggables-tray PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(draggables-tray PUBLIC Qt6::Widgets)
 
-qt_add_executable(draggables main.cpp TrayEntry.cpp TrayEntry.h)
+# Updater (PLAN.md section 17, phase 24) is the one user of Qt Network; its
+# TLS support is a plugin in the same system package. It is part of the
+# program, not of a library: its rules are in draggables-core and tested there.
+qt_add_executable(draggables main.cpp TrayEntry.cpp TrayEntry.h Updater.cpp Updater.h)
 
 set_source_files_properties(qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(qml/Box.qml PROPERTIES QT_RESOURCE_ALIAS Box.qml)

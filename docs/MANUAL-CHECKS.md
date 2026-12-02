@@ -120,6 +120,34 @@ single screen in a KDE Plasma 6 Wayland session.
 - [x] With a tall bar, the whole bar still moves the box, a double click rolls it, and a rolled box is the bar's height. 01/12/2026, owner, installed 1.5.0 ("All works").
 - [x] A box with a tall bar dragged to each screen edge stays reachable by its bar, title at the top and at the bottom. 01/12/2026, owner, installed 1.5.0 ("All works").
 
+## Updates (1.6.0)
+
+Checked on 02/12/2026 with the development build, away from the real settings and desktop: its own data, config and cache folders, no display and no session bus, against a server on this machine through `DRAGGABLES_UPDATE_FEED` and `DRAGGABLES_UPDATE_TRUST`.
+
+- [x] A 1.5.3 installed from the zip finds 1.6.0, downloads it, checks its sum, installs it with the zip's own install.sh and starts the new program: the installed program then reports 1.6.0, the old one is kept beside it as draggables.previous and reports 1.5.3, and no download folder is left behind. 02/12/2026, development build, local server, run twice.
+- [x] The restarted program answers `draggables --quit` and stops cleanly. 02/12/2026, development build.
+- [x] A zip that does not match its sum is refused and the installed program is untouched, with no draggables.previous made. 02/12/2026, development build, local server.
+- [x] A zip holding a link is refused before it is unpacked and the installed program is untouched. 02/12/2026, development build, local server.
+- [x] When the latest release is the running version, it says Draggables is up to date and offers nothing. 02/12/2026, development build, local server.
+- [x] `--wait-for-lock`: a second start waits while the first runs, takes over when the first quits, and a plain second start still hands over and leaves at once. 02/12/2026, development build, two real instances.
+- [x] The program itself makes its first check a minute and a half after start. 02/12/2026, development build, seen in the local server's log.
+- [x] A demo run and a run with `DRAGGABLES_SETTINGS_FILE` set make no updater; test addresses that are not on this machine are refused with a warning. 02/12/2026, development build.
+- [x] The zip's install.sh run with too little room to write the new program stops with an error and leaves the installed program whole, still 1.5.3 and still runnable; run again with room, it installs 1.6.0. 02/12/2026, the real install.sh under a 1 MB file size limit.
+- [x] An install script that fails after spoiling the program ends with the old program put back from draggables.previous, and says so. 02/12/2026, development build, local server, a zip made to fail.
+- [x] A later look that cannot reach the server leaves a version already found still on offer, with Update now still there, and says the look failed. 02/12/2026, development build, server stopped between two looks.
+- [x] A quit asked for while an install runs is held, and when the install ends the program quits and the new version is not started. 02/12/2026, development build, local server. Seen through the updater's own quit request, not through the tray menu.
+- [x] The root side script of the .deb route stops with exit 3 on a wrong sum and exit 4 on a wrong version or processor, and reaches apt-get only for the right package. 02/12/2026, run as an ordinary user on the 1.5.3 .deb with a stand in for apt-get; pkexec and apt-get themselves not run.
+- [ ] About in the settings window shows an Updates box under the About box: the tick box, one line saying where things stand, and Check now. Not seen: no window was opened in the tests above.
+- [ ] Check now against GitHub says where things stand. For a development build it says the copy was not installed from a release and offers Release notes only.
+- [ ] Unticking "Look for a new version once a day" writes `checkForUpdates=false` to the settings file, and ticking it looks again within a few seconds.
+- [ ] When a newer release is out, a notification offers Update now, Release notes and Not this version, and each does what it says. Not tested: the tests above had no session bus.
+- [ ] While a newer release is on offer, the tray menu shows "Update to <version>..." above the separator, and choosing it opens the settings window on About.
+- [ ] Not this version stops the offer and writes `skippedUpdate` to the settings file; Check now shows the version again.
+- [ ] Quit chosen from the tray menu while an install runs is held until the install ends, and no new copy starts.
+- [ ] An installed 1.6.0 from the zip updates to a later release from GitHub itself, with the boxes and settings untouched and anything hidden still hidden after the restart. Needs two published releases with the updater.
+- [ ] An installed 1.6.0 from the .deb updates to a later release: the desktop asks for the password, apt installs it and the program restarts. Never run; needs a published release and the owner at the desk.
+- [ ] With everything hidden, an update restarts with everything still hidden.
+
 ## Icon and branding
 
 - [ ] The application menu shows the Draggables mark, the teal lattice on a black disc, beside the entry.
@@ -135,3 +163,4 @@ single screen in a KDE Plasma 6 Wayland session.
 - [ ] The 1.3.0 zip's install.sh installs over 1.2.0 for one user, puts the icon in the user's icon folder, reports 1.3.0, and the settings file and boxes are untouched. (1.1.0 was built on 30/11/2026 and never installed; 1.2.0 was installed over 1.0.2 and its own checks above are still open.)
 - [ ] The installed 1.3.0 shows its entry in the system tray, and Hide all from it hides Plasma's icons and the ticked panels as the development build did.
 - [ ] The .deb installs and the launcher entry starts the program.
+- [ ] The 1.6.0 release on GitHub carries `draggables-v1.6.0.zip`, `draggables_1.6.0_amd64.deb` and `SHA256SUMS` under the tag `v1.6.0`, and the sums file checks against both downloads.

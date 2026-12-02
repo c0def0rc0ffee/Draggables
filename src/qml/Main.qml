@@ -149,6 +149,8 @@ Window {
         target: commands
         function onActivateRequested() { root.showDesktopMenu(root.width / 2 - 100, root.height / 2 - 60); }
         function onSettingsRequested() { root.openSettings(0); }
+        // From the tray menu's update item (PLAN.md section 17.3).
+        function onAboutRequested() { settingsWindow.showAbout(); }
         // From the tray menu (PLAN.md section 13, phase 15), which has no point
         // on the surface, so the box goes near the screen centre, as the menu
         // opened by a second start does.

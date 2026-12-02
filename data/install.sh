@@ -8,8 +8,9 @@
 # Copies the program and its icon to the user's data folder and writes a launcher entry
 # that names the program's real path, so the application menu can start it
 # and a second start from there reaches the running instance. Safe to run
-# again: it replaces the program and the entry with the same ones. It
-# removes nothing. It does not register the program to start at login by
+# again: it replaces the program and the entry with the same ones, the
+# program in one step by a rename, so a failure part way never leaves a
+# broken one. It removes nothing. It does not register the program to start at login by
 # itself: the program does that on its first real run, and the
 # startWithSession line in its settings file switches it off.
 # </remarks>
@@ -33,7 +34,11 @@ icondir="$data/icons/hicolor/scalable/apps"
 [ -f "$icon" ] || { echo "ERROR: $icon not found" >&2; exit 1; }
 
 mkdir -p "$bindir" "$(dirname "$entry")" "$icondir"
-install -m 755 "$here/bin/draggables" "$bindir/draggables"
+# Written beside the real name and then renamed over it, so the program is
+# replaced in one step: a full disc or a kill part way leaves the one that was
+# there, whole, and never a cut short file under the real name.
+install -m 755 "$here/bin/draggables" "$bindir/draggables.new"
+mv -f "$bindir/draggables.new" "$bindir/draggables"
 # The launcher entry names its icon "draggables"; this is where the desktop
 # looks for that name among the user's own icons.
 install -m 644 "$icon" "$icondir/draggables.svg"

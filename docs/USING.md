@@ -29,8 +29,18 @@
 - Settings on the Draggables submenu, or a left click on the tray entry, opens the settings window, laid out in sections down its left.
 - Appearance sets body colour and opacity, title bar colour and opacity, the border's colour, opacity and width, the title font and the title bar's height for every box. The file names under the icons follow the title font. A box too short for a taller title bar grows to fit, keeping its top edge.
 - Boxes gives any one box its own look. Appearance on a box's menu opens it with that box chosen.
-- About shows the version.
+- About shows the version, and under Updates whether a newer one is out.
 - New box, under the sections, makes a box.
+
+## Updates
+
+- Once a day, and first a minute and a half after it starts, Draggables asks GitHub for its latest release. Nothing is sent but that request, which names the program and its version. Untick "Look for a new version once a day" under Updates in About to stop it.
+- A newer version is offered in a notification, in About and in the tray entry's menu. Nothing is installed unless you choose Update now.
+- Update now downloads the release, checks it against the release's checksums, installs it and restarts Draggables. A copy installed from the zip needs no password. A copy installed from the `.deb` asks for your password through the desktop's own prompt. A copy built from source or run from where it was unpacked is only told, with a link to the release page.
+- A zip install keeps the program you had beside the new one as `draggables.previous`, and puts it back if the install fails.
+- Not this version stops the offer until a newer release comes out. Check now looks at once and shows a version you passed over.
+- Your boxes, their folders and your settings are not touched by an update.
+- Releases are not signed: an update is trusted because it comes from the project's own GitHub releases over HTTPS.
 
 ## Commands and a keyboard shortcut
 

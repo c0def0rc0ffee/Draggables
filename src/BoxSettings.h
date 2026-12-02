@@ -44,6 +44,10 @@
  *   hideDesktopIcons=false  phase 14: hiding also hides Plasma's own desktop icons
  *   hidePanels=3 7          phase 14: Plasma panel ids hidden with the rest, separated
  *                           by spaces; empty or absent means none
+ *   checkForUpdates=true    milestone 7 (PLAN.md section 17.6): look on GitHub once a
+ *                           day for a new version; true when absent
+ *   skippedUpdate=1.6.1     milestone 7: a version passed over with "Not this
+ *                           version"; absent when there is none
  *
  *   [Box1]            one group per box, numbered from 1 in draw order,
  *   folder=/abs/path  back to front; the number is not the box id
@@ -66,6 +70,10 @@
  * by single or repeated spaces, and is written back with single spaces in the
  * order given, duplicates kept as written (PLAN.md section 13, phase 14). Empty text for
  * a colour or a family means unset (follow the defaults; the system font).
+ * checkForUpdates must be true or false. skippedUpdate is the one key that is
+ * never an error: a value that does not read as a version (UpdateRules::parseVersion)
+ * is treated as absent, and the key is written only while a version is held,
+ * as "major.minor.build" with no leading "v".
  * </remarks>
  */
 #pragma once
@@ -101,6 +109,10 @@ struct SettingsData
     bool hideDesktopIcons = false;
     /** <summary>Plasma panel ids hidden with the rest, in the file's order. Empty when absent.</summary> */
     QList<uint> hidePanels;
+    /** <summary>Whether the program looks on GitHub once a day for a new version. True when absent.</summary> */
+    bool checkForUpdates = true;
+    /** <summary>The version passed over with "Not this version", as "major.minor.build", or empty for none.</summary> */
+    QString skippedUpdate;
     /** <summary>The General section's look, fully set: a key absent from the file takes Appearance::systemDefaults.</summary> */
     Appearance defaults = Appearance::systemDefaults();
     QString error;
@@ -137,6 +149,10 @@ class BoxSettings : public QObject
     Q_PROPERTY(bool hideDesktopIcons READ hideDesktopIcons WRITE setHideDesktopIcons NOTIFY hideDesktopIconsChanged)
     /** <summary>Plasma panel ids hidden with the rest, as numbers in a list for QML. Saved on change.</summary> */
     Q_PROPERTY(QVariantList hidePanels READ hidePanelsVariant WRITE setHidePanelsVariant NOTIFY hidePanelsChanged)
+    /** <summary>Whether the program looks on GitHub once a day for a new version. Saved on change.</summary> */
+    Q_PROPERTY(bool checkForUpdates READ checkForUpdates WRITE setCheckForUpdates NOTIFY checkForUpdatesChanged)
+    /** <summary>The version passed over with "Not this version", as "major.minor.build", or empty for none. Saved on change.</summary> */
+    Q_PROPERTY(QString skippedUpdate READ skippedUpdate WRITE setSkippedUpdate NOTIFY skippedUpdateChanged)
     /** <summary>Icon size from the file. Read only in milestone 1: changing it needs a hand edit.</summary> */
     Q_PROPERTY(int iconSize READ iconSize NOTIFY iconSizeChanged)
     /** <summary>The last error reading or writing the file, or empty. Shown by the UI.</summary> */
@@ -238,6 +254,17 @@ public:
      * <param name="on">True adds it at the end if absent; false removes every occurrence.</param>
      */
     Q_INVOKABLE void setPanelHidden(uint id, bool on);
+    /** <summary>Whether the program looks on GitHub once a day for a new version.</summary> */
+    bool checkForUpdates() const { return m_checkForUpdates; }
+    /** <summary>Sets checkForUpdates and saves at once, as setHidden does; no change, no signal and no save.</summary> */
+    void setCheckForUpdates(bool on);
+    /** <summary>The version passed over, as "major.minor.build", or empty for none.</summary> */
+    QString skippedUpdate() const { return m_skippedUpdate; }
+    /**
+     * <summary>Sets the version passed over and saves at once; no change, no signal and no save.</summary>
+     * <param name="version">A version, with or without a leading "v". Empty text, or text that does not read as a version, clears it.</param>
+     */
+    void setSkippedUpdate(const QString &version);
     int iconSize() const { return m_iconSize; }
     QString lastError() const { return m_lastError; }
     int coalesceMs() const { return m_coalesceMs; }
@@ -273,6 +300,10 @@ Q_SIGNALS:
     void hideDesktopIconsChanged();
     /** <summary>hidePanels changed, from the program or a hand edit of the file.</summary> */
     void hidePanelsChanged();
+    /** <summary>checkForUpdates changed, from the program or a hand edit of the file.</summary> */
+    void checkForUpdatesChanged();
+    /** <summary>skippedUpdate changed, from the program or a hand edit of the file.</summary> */
+    void skippedUpdateChanged();
     void iconSizeChanged();
     void lastErrorChanged();
     void coalesceMsChanged();
@@ -302,6 +333,10 @@ private:
     bool m_startWithSession = true;
     bool m_hideDesktopIcons = false;
     QList<uint> m_hidePanels;
+    /** <summary>The checkForUpdates property.</summary> */
+    bool m_checkForUpdates = true;
+    /** <summary>The skippedUpdate property.</summary> */
+    QString m_skippedUpdate;
     int m_iconSize = 48;
     QString m_lastError;
     QString m_boxFolderBase;

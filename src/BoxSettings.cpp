@@ -12,6 +12,7 @@
  * </remarks>
  */
 #include "BoxSettings.h"
+#include "UpdateRules.h"
 #include <cmath>
 #include <limits>
 
@@ -244,6 +245,12 @@ SettingsData BoxSettings::load(const QString &path)
     if (s.contains(QStringLiteral("hideDesktopIcons")) && !readBool(s, QStringLiteral("hideDesktopIcons"), data.hideDesktopIcons)) {
         return errorData(QStringLiteral("The settings file has a hideDesktopIcons value that is not true or false."));
     }
+    if (s.contains(QStringLiteral("checkForUpdates")) && !readBool(s, QStringLiteral("checkForUpdates"), data.checkForUpdates)) {
+        return errorData(QStringLiteral("The settings file has a checkForUpdates value that is not true or false."));
+    }
+    // Never an error: a value that is not a version reads as none (PLAN.md
+    // section 17.6), since the program wrote it and a person rarely will.
+    data.skippedUpdate = Draggables::UpdateRules::parseVersion(str(s.value(QStringLiteral("skippedUpdate")))).toString();
     if (s.contains(QStringLiteral("hidePanels"))) {
         // Whole numbers from 1 up, separated by spaces: digits only, so a sign,
         // a comma or a letter is an error rather than a guess.
@@ -325,6 +332,12 @@ bool BoxSettings::save(const QString &path, const SettingsData &data, QString *e
         s.setValue(QStringLiteral("hidden"), data.hidden);
         s.setValue(QStringLiteral("startWithSession"), data.startWithSession);
         s.setValue(QStringLiteral("hideDesktopIcons"), data.hideDesktopIcons);
+        s.setValue(QStringLiteral("checkForUpdates"), data.checkForUpdates);
+        // Written only while a version is held, and only as a version.
+        const QString skipped = Draggables::UpdateRules::parseVersion(data.skippedUpdate).toString();
+        if (!skipped.isEmpty()) {
+            s.setValue(QStringLiteral("skippedUpdate"), skipped);
+        }
         {
             QStringList ids;
             for (const uint id : data.hidePanels) {
@@ -423,6 +436,27 @@ void BoxSettings::setHideDesktopIcons(bool on)
     }
     m_hideDesktopIcons = on;
     Q_EMIT hideDesktopIconsChanged();
+    save();
+}
+
+void BoxSettings::setCheckForUpdates(bool on)
+{
+    if (on == m_checkForUpdates) {
+        return;
+    }
+    m_checkForUpdates = on;
+    Q_EMIT checkForUpdatesChanged();
+    save();
+}
+
+void BoxSettings::setSkippedUpdate(const QString &version)
+{
+    const QString tidy = Draggables::UpdateRules::parseVersion(version).toString();
+    if (tidy == m_skippedUpdate) {
+        return;
+    }
+    m_skippedUpdate = tidy;
+    Q_EMIT skippedUpdateChanged();
     save();
 }
 
@@ -535,7 +569,8 @@ bool BoxSettings::reload()
 bool BoxSettings::sameAsCurrent(const SettingsData &data) const
 {
     if (!m_model || data.hidden != m_hidden || data.startWithSession != m_startWithSession || data.iconSize != m_iconSize
-        || data.hideDesktopIcons != m_hideDesktopIcons || data.hidePanels != m_hidePanels || data.defaults != m_model->defaultsLook()) {
+        || data.hideDesktopIcons != m_hideDesktopIcons || data.hidePanels != m_hidePanels || data.checkForUpdates != m_checkForUpdates
+        || data.skippedUpdate != m_skippedUpdate || data.defaults != m_model->defaultsLook()) {
         return false;
     }
     const QList<Box> &have = m_model->list().boxes();
@@ -571,6 +606,8 @@ bool BoxSettings::save()
     data.startWithSession = m_startWithSession;
     data.hideDesktopIcons = m_hideDesktopIcons;
     data.hidePanels = m_hidePanels;
+    data.checkForUpdates = m_checkForUpdates;
+    data.skippedUpdate = m_skippedUpdate;
     m_saveTimer.stop();
     if (m_loadFailed && QFileInfo::exists(m_path)) {
         // Keep the hand edit that could not be read: rename it aside rather
@@ -625,6 +662,14 @@ void BoxSettings::apply(const SettingsData &data)
     if (data.hideDesktopIcons != m_hideDesktopIcons) {
         m_hideDesktopIcons = data.hideDesktopIcons;
         Q_EMIT hideDesktopIconsChanged();
+    }
+    if (data.checkForUpdates != m_checkForUpdates) {
+        m_checkForUpdates = data.checkForUpdates;
+        Q_EMIT checkForUpdatesChanged();
+    }
+    if (data.skippedUpdate != m_skippedUpdate) {
+        m_skippedUpdate = data.skippedUpdate;
+        Q_EMIT skippedUpdateChanged();
     }
     if (data.hidePanels != m_hidePanels) {
         m_hidePanels = data.hidePanels;

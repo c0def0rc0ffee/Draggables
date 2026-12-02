@@ -7,7 +7,7 @@
 <p align="center"><a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="docs/USING.md">Using it</a> · <a href="docs/BUILDING.md">Building</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.5.3-blue" alt="Version 1.5.3">
+  <img src="https://img.shields.io/badge/version-1.6.0-blue" alt="Version 1.6.0">
   <img src="https://img.shields.io/badge/licence-GPL%20v3-green" alt="GPL version 3 licence">
   <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white" alt="C++20">
   <img src="https://img.shields.io/badge/Qt-6.8%2B-41CD52?logo=qt&logoColor=white" alt="Qt 6.8 or newer">
@@ -16,7 +16,7 @@
 
 Draggables puts titled, shaded boxes on the KDE Plasma desktop, each showing the files of one folder, for anyone who keeps a working set of files on the desktop and wants them grouped instead of scattered.
 
-Tested on KDE Plasma 6.6 with Qt 6.10, on one screen. Version 1.5.3, early. A .deb for Ubuntu 26.04 and a zip for any distribution are on the [Releases](https://github.com/c0def0rc0ffee/Draggables/releases) page, or build it from source as below.
+Tested on KDE Plasma 6.6 with Qt 6.10, on one screen. Version 1.6.0, early. A .deb for Ubuntu 26.04 and a zip for any distribution are on the [Releases](https://github.com/c0def0rc0ffee/Draggables/releases) page, or build it from source as below.
 
 <p align="center"><img src="docs/screenshots/hero.gif" width="640" alt="Three Draggables boxes on a desktop. A file is dragged from the Projects box into the Reading box, the Photos box rolls up to its title bar and back down, then every box hides and comes back"></p>
 
@@ -42,6 +42,7 @@ dev/run.sh
 - Hide Plasma's desktop icons and chosen panels along with the boxes, if you like.
 - Colours, opacity, border, title font and title bar height, for every box or just one.
 - A settings window, and a plain text settings file you can edit by hand.
+- Looks for a new version once a day and updates itself when you say so. It can be switched off.
 
 <p align="center"><img src="docs/screenshots/settings.png" width="560" alt="The Draggables settings window open at Appearance, with colour swatches and opacity sliders for the box body, title bar and border"></p>
 

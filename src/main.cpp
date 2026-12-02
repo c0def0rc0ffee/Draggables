@@ -37,6 +37,15 @@
  * The tray entry (phase 15) is a second way in beside the launcher entry and
  * the way back when everything is hidden; a demo run has its own, named so.
  * A double click on it hides or shows everything (PLAN.md section 14.2a).
+ * Updates (PLAN.md section 17): a run on the real settings file makes the
+ * updater (Updater.h), which looks on GitHub once a day, is handed to QML as
+ * "updater" and holds back any quit while an install is under way. A demo
+ * run, or one pointed at another settings file, has none and QML sees null.
+ * --wait-for-lock makes a newly installed copy, started by the updater, wait
+ * up to fifteen seconds for the old one to quit instead of handing it a
+ * command and leaving. Two environment variables, DRAGGABLES_UPDATE_FEED and
+ * DRAGGABLES_UPDATE_TRUST, are read by the updater and point it at a test
+ * server on this machine.
  * </remarks>
  */
 #include "BoxList.h"
@@ -48,11 +57,13 @@
 #include "PlasmaDesktop.h"
 #include "TrayEntry.h"
 #include "TrayMenu.h"
+#include "Updater.h"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QApplication>
 #include <QGuiApplication>
 #include <QIcon>
@@ -66,6 +77,8 @@
 #include <QStandardPaths>
 #include <QThread>
 #include <QTimer>
+
+#include <memory>
 
 /**
  * <summary>Carries commands that arrived over the socket, or arose at start, to QML.</summary>
@@ -81,6 +94,8 @@ Q_SIGNALS:
     void activateRequested();
     /** <summary>Open the settings window on its Appearance section, the look every box has by default.</summary> */
     void settingsRequested();
+    /** <summary>Open the settings window on its About section, where a newer version is offered.</summary> */
+    void aboutRequested();
     /** <summary>Make a new box at the screen centre, from the tray menu, which has no point on the surface to offer.</summary> */
     void newBoxRequested();
 };
@@ -305,7 +320,11 @@ int main(int argc, char *argv[])
     parser.addOption(toggleOption);
     parser.addOption(quitOption);
     parser.addOption(settingsOption);
+    const QCommandLineOption waitForLock(QStringLiteral("wait-for-lock"),
+                                         QStringLiteral("Wait up to fifteen seconds for a running instance to quit, instead of handing it a command and leaving. "
+                                                        "Used by the updater to start the new version."));
     parser.addOption(showOption);
+    parser.addOption(waitForLock);
     parser.process(app);
 
     // One instance. The lock file knows whether its holder is alive, so a
@@ -316,7 +335,10 @@ int main(int argc, char *argv[])
     const QString instanceName = demo ? QStringLiteral("draggables-demo") : QStringLiteral("draggables");
     const QString socketPath = runtimeDir() + QLatin1Char('/') + instanceName + QStringLiteral(".sock");
     QLockFile lock(runtimeDir() + QLatin1Char('/') + instanceName + QStringLiteral(".lock"));
-    if (!lock.tryLock(0)) {
+    // With --wait-for-lock the old instance is on its way out after an update,
+    // so its lock is waited for; if it never lets go, this start falls back
+    // to what any second start does.
+    if (!lock.tryLock(parser.isSet(waitForLock) ? 15000 : 0)) {
         if (lock.error() == QLockFile::LockFailedError) {
             const QByteArray command = parser.isSet(toggleOption) ? QByteArray("toggle")
                                      : parser.isSet(quitOption) ? QByteArray("quit")
@@ -460,6 +482,16 @@ int main(int argc, char *argv[])
 
     FileOps fileOps;
 
+    // The updater, only for a run on the real settings file (PLAN.md section
+    // 17.2): a demo or a run pointed elsewhere must not look for, offer or
+    // install anything. QML sees null then and hides the Updates box. Made
+    // before the engine so it outlives the QML that binds to it.
+    std::unique_ptr<Updater> updater;
+    if (realSettings) {
+        updater = std::make_unique<Updater>(&settings, QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath(),
+                                            QStringLiteral(DRAGGABLES_VERSION_STRING));
+    }
+
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("theme"), new ThemeIconProvider);
     engine.rootContext()->setContextProperty(QStringLiteral("boxModel"), &model);
@@ -467,6 +499,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("settings"), &settings);
     engine.rootContext()->setContextProperty(QStringLiteral("commands"), &commands);
     engine.rootContext()->setContextProperty(QStringLiteral("plasmaDesktop"), &plasma);
+    engine.rootContext()->setContextProperty(QStringLiteral("updater"), updater.get());
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(2); },
                      Qt::QueuedConnection);
     engine.loadFromModule("Draggables", "Main");
@@ -480,6 +513,17 @@ int main(int argc, char *argv[])
     QObject::connect(tray.menu(), &TrayMenu::toggleRequested, &settings, [&settings] { settings.setHidden(!settings.hidden()); });
     QObject::connect(tray.menu(), &TrayMenu::newBoxRequested, &commands, &Commands::newBoxRequested);
     QObject::connect(tray.menu(), &TrayMenu::settingsRequested, &commands, &Commands::settingsRequested);
+    QObject::connect(tray.menu(), &TrayMenu::updateRequested, &commands, &Commands::aboutRequested);
+    if (updater) {
+        // The menu offers the newer version for as long as the updater does:
+        // found by a check, or still there after an install that went wrong.
+        Updater *u = updater.get();
+        QObject::connect(u, &Updater::changed, tray.menu(), [u, &tray] {
+            const bool offered = u->state() == QStringLiteral("available") || u->state() == QStringLiteral("failed");
+            tray.menu()->setUpdateVersion(offered ? u->latestVersion() : QString());
+        });
+        u->start();
+    }
     QObject::connect(&tray, &TrayEntry::activated, &commands, &Commands::settingsRequested);
     // A double click on the entry hides as a double click on a box's empty
     // space does, and shows again when everything is hidden (PLAN.md section 14.2a).

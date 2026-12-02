@@ -2,6 +2,13 @@
 
 One line per build, newest first. Dates are day, month, year.
 
+## 1.6.0, 02/12/2026
+
+- Draggables looks once a day for a new release on GitHub and offers it in a notification, in About in the settings window and in the tray entry's menu. Update now installs it and restarts Draggables: from the release zip with no password, or from the `.deb` through the desktop's password prompt. Every download is checked against the release's checksums first, and a copy installed any other way is only told. "Look for a new version once a day", under Updates in About, switches it off.
+- Nothing is sent but the request itself, which names the program and its version. A demo run never looks.
+- The zip's install script now replaces the program in one step, so a full disc part way through can no longer leave a broken program.
+- 1.5.3 and earlier have no updater, so getting to 1.6.0 is one last update by hand.
+
 ## 1.5.3, 01/12/2026
 
 - The README and the building guide point to the Releases page, where 1.5.2 is published with a .deb and a zip.

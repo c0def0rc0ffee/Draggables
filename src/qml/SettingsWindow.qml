@@ -28,6 +28,8 @@
  * Hiding is PLAN.md section 13, phase 14; New box sends the tray menu's
  * command (commands.newBoxRequested), and the start tick writes the same
  * setting as the settings file's startWithSession, which main.cpp follows.
+ * About also holds the Updates box (PLAN.md section 17.3), which reads the
+ * context property "updater" and is hidden when main.cpp made none.
  * </remarks>
  */
 import QtQuick
@@ -82,6 +84,14 @@ ApplicationWindow {
         if (win.chosenBoxId === 0 || !boxModel.hasBox(win.chosenBoxId))
             win.chosenBoxId = boxChooser.count > 0 ? boxChooser.valueAt(0) : 0;
         boxChooser.currentIndex = boxChooser.indexOfValue(win.chosenBoxId);
+    }
+
+    /**
+     * <summary>Shows the window on its About section, where a newer version is offered. For the tray menu's update item.</summary>
+     */
+    function showAbout() {
+        win.showPage(0);
+        win.showTab(3);
     }
 
     /**
@@ -1012,6 +1022,64 @@ ApplicationWindow {
                                             text: "Titled, shaded boxes on the KDE Plasma desktop, each showing the files of one folder."
                                             wrapMode: Text.WordWrap
                                             Layout.fillWidth: true
+                                        }
+                                    }
+                                }
+                            }
+
+                            // New versions (PLAN.md section 17.3). Hidden in a
+                            // demo or test run, which has no updater.
+                            GroupBox {
+                                title: "Updates"
+                                Layout.fillWidth: true
+                                visible: updater !== null
+
+                                ColumnLayout {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+
+                                    CheckBox {
+                                        text: "Look for a new version once a day"
+                                        Accessible.description: "Asks GitHub for the latest release. Nothing else is sent, and nothing is installed unless you choose Update now."
+                                        checked: settings.checkForUpdates
+                                        /** <summary>Switches the daily look for a new version on or off.</summary> */
+                                        onToggled: settings.checkForUpdates = checked
+                                    }
+                                    // Where things stand, in one sentence from the updater.
+                                    Label {
+                                        text: updater ? (updater.message !== "" ? updater.message : "Not looked yet since Draggables started.") : ""
+                                        wrapMode: Text.WordWrap
+                                        Layout.fillWidth: true
+                                        Accessible.role: Accessible.StaticText
+                                        Accessible.name: text
+                                    }
+                                    RowLayout {
+                                        spacing: 8
+
+                                        Button {
+                                            text: "Check now"
+                                            enabled: updater !== null && !updater.busy
+                                            /** <summary>Asks GitHub now.</summary> */
+                                            onClicked: updater.checkNow()
+                                        }
+                                        Button {
+                                            text: "Update now"
+                                            visible: updater !== null && updater.canInstall
+                                            Accessible.description: "Downloads the new version, checks it, installs it and restarts Draggables."
+                                            /** <summary>Installs the newer version and restarts the program.</summary> */
+                                            onClicked: updater.install()
+                                        }
+                                        Button {
+                                            text: "Release notes"
+                                            visible: updater !== null && updater.latestVersion !== "" && updater.state === "available"
+                                            /** <summary>Opens the release's page in the browser.</summary> */
+                                            onClicked: updater.openReleasePage()
+                                        }
+                                        Button {
+                                            text: "Not this version"
+                                            visible: updater !== null && updater.state === "available"
+                                            /** <summary>Stops offering this version until a newer one comes out.</summary> */
+                                            onClicked: updater.skipThisVersion()
                                         }
                                     }
                                 }
