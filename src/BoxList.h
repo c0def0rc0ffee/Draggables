@@ -50,6 +50,7 @@ struct Appearance
     double bodyOpacity = -1;
     QString titleColour;
     double titleOpacity = -1;
+    /** <summary>The title font's family: empty when unset, or systemFont for the system's own font whatever the defaults say.</summary> */
     QString fontFamily;
     int fontSize = 0;
     int fontBold = -1;
@@ -62,12 +63,18 @@ struct Appearance
     /** <summary>The title bar's height in whole pixels, 24 to 96; zero or less when unset.</summary> */
     int titleHeight = 0;
 
+    /**
+     * <summary>The fontFamily that asks for the system font by choice, which an empty one cannot: that is unset, and follows the defaults.</summary>
+     * <returns>"(system)", also as it stands in the settings file. The brackets keep it clear of any real family's name.</returns>
+     */
+    static QString systemFont() { return QStringLiteral("(system)"); }
+
     /** <summary>True when every field is unset, so the box follows the defaults entirely.</summary> */
     bool isEmpty() const;
     /**
      * <summary>This appearance with each unset field taken from another.</summary>
      * <param name="fallback">The defaults; a field unset in both stays unset.</param>
-     * <returns>A new Appearance.</returns>
+     * <returns>A new Appearance, for drawing: its fontFamily is empty for the system font, whether neither sets one or systemFont was asked for.</returns>
      */
     Appearance resolved(const Appearance &fallback) const;
     /** <summary>The look the program ships with: a dark translucent body, a slightly lighter and more opaque bar, the system font at 10 points, bold, a 1 pixel white border at 18 percent, and a 32 pixel title bar.</summary> */
@@ -411,6 +418,8 @@ class BoxListModel : public QAbstractListModel
     Q_PROPERTY(int minimumHeight READ minimumHeight NOTIFY defaultsChanged)
     /** <summary>The global defaults every box's unset fields fall back to, as a map (Appearance::toMap). Set by BoxSettings from the file's General section; always fully set.</summary> */
     Q_PROPERTY(QVariantMap defaults READ defaults WRITE setDefaults NOTIFY defaultsChanged)
+    /** <summary>Appearance::systemFont, for the settings window to give a box the system font over a default of another.</summary> */
+    Q_PROPERTY(QString systemFont READ systemFont CONSTANT)
 
 public:
     /** <summary>Role numbers behind the QML role names listed in the class remarks.</summary> */
@@ -462,6 +471,8 @@ public:
     int minimumWidth() const { return m_list.minimumWidth(); }
     int minimumHeight() const { return m_list.minimumHeight(); }
     QVariantMap defaults() const { return m_defaults.toMap(); }
+    /** <summary>Backs the systemFont property.</summary> <returns>Appearance::systemFont.</returns> */
+    QString systemFont() const { return Appearance::systemFont(); }
     /**
      * <summary>Replaces the global defaults.</summary>
      * <param name="map">A full appearance as a map; a field missing from it is filled from systemDefaults so the defaults are always complete.</param>

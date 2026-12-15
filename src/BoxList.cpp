@@ -51,6 +51,9 @@ Appearance Appearance::resolved(const Appearance &fallback) const
     if (r.fontFamily.isEmpty()) {
         r.fontFamily = fallback.fontFamily;
     }
+    if (r.fontFamily == systemFont()) {
+        r.fontFamily.clear();
+    }
     if (r.fontSize <= 0) {
         r.fontSize = fallback.fontSize;
     }

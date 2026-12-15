@@ -15,6 +15,7 @@
 #include "FileOps.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QMimeData>
@@ -23,7 +24,14 @@
 #include <QCoreApplication>
 #include <QtTest>
 
+#include <atomic>
+#include <chrono>
 #include <memory>
+#include <thread>
+
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 namespace {
 
@@ -75,6 +83,14 @@ bool present(const QString &path)
 {
     return QFileInfo::exists(path) || QFileInfo(path).isSymLink();
 }
+
+/** <summary>Folder permissions 0700: the owner alone.</summary> */
+constexpr QFile::Permissions privateFolder = QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner;
+/** <summary>Folder permissions 0500: the owner alone, and nothing may be added or removed.</summary> */
+constexpr QFile::Permissions readOnlyFolder = QFile::ReadOwner | QFile::ExeOwner;
+/** <summary>The nine ordinary permission bits, without the four QFileInfo adds for the user running the test.</summary> */
+constexpr QFile::Permissions ownerGroupOther = QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner | QFile::ReadGroup | QFile::WriteGroup
+    | QFile::ExeGroup | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
 
 } // namespace
 
@@ -183,6 +199,22 @@ private Q_SLOTS:
     void ownDragDetailsOnlyWhileDragging();
     /** <summary>A drag asked for with no file starts nothing and leaves dragging false.</summary> */
     void startDragWithoutPathDoesNothing();
+
+    // Pinned after the code review of 15/12/2026.
+    /** <summary>Copied folders keep their own permissions, at every depth, so a private folder stays private.</summary> */
+    void copyKeepsFolderPermissions();
+    /** <summary>The copy a move falls back to keeps folder permissions too.</summary> */
+    void moveByCopyKeepsFolderPermissions();
+    /** <summary>A copy that fails part way is removed whole, even past a read only folder already copied.</summary> */
+    void failedCopyWithReadOnlyFolderLeavesNothing();
+    /** <summary>While a copy runs, the folder being made is open to its owner alone, whatever the source allows.</summary> */
+    void folderIsPrivateWhileCopying();
+    /** <summary>A link to a folder that holds the destination is an entry like any other, so it can be moved and copied there.</summary> */
+    void linkToFolderAboveDestinationMoves();
+    /** <summary>A link is refused as into itself when the destination's own path runs through it, since moving it would take that path away.</summary> */
+    void linkOnThePathToDestinationIsRefused();
+    /** <summary>A link to a file moved to another file system arrives as the link, not as a copy of the file.</summary> */
+    void linkMovedAcrossFileSystemsStaysALink();
 };
 
 void TstFileOps::uniqueNameFreeNameIsUnchanged()
@@ -833,6 +865,175 @@ void TstFileOps::startDragWithoutPathDoesNothing()
     ops.startDrag(QString(), 1, QVariant());
     QVERIFY(!ops.dragging());
     QCOMPARE(changed.count(), 0);
+}
+
+void TstFileOps::copyKeepsFolderPermissions()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    QVERIFY(makeDir(tmp.filePath("src/private/readonly")));
+    QVERIFY(writeFile(tmp.filePath("src/private/readonly/f.txt"), "f"));
+    QVERIFY(makeDir(tmp.filePath("dest")));
+    QVERIFY(QFile::setPermissions(tmp.filePath("src/private/readonly"), readOnlyFolder));
+    QVERIFY(QFile::setPermissions(tmp.filePath("src/private"), privateFolder));
+
+    const FileOpResult r = FileOps::copyToFolder(tmp.filePath("src/private"), tmp.filePath("dest"));
+    const QFile::Permissions outer = QFileInfo(tmp.filePath("dest/private")).permissions();
+    const QFile::Permissions inner = QFileInfo(tmp.filePath("dest/private/readonly")).permissions();
+    const QByteArray content = readFile(tmp.filePath("dest/private/readonly/f.txt"));
+    // Writable again, or the temporary folder could not be cleared.
+    QFile::setPermissions(tmp.filePath("src/private/readonly"), privateFolder);
+    QFile::setPermissions(tmp.filePath("dest/private/readonly"), privateFolder);
+
+    QVERIFY2(r.ok, qPrintable(r.message));
+    QCOMPARE(outer & ownerGroupOther, privateFolder);
+    QCOMPARE(inner & ownerGroupOther, readOnlyFolder);
+    QCOMPARE(content, QByteArray("f"));
+}
+
+void TstFileOps::moveByCopyKeepsFolderPermissions()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    QVERIFY(makeDir(tmp.filePath("src/private")));
+    QVERIFY(writeFile(tmp.filePath("src/private/f.txt"), "f"));
+    QVERIFY(makeDir(tmp.filePath("dest")));
+    QVERIFY(QFile::setPermissions(tmp.filePath("src/private"), privateFolder));
+
+    const FileOpResult r = FileOps::moveByCopy(tmp.filePath("src/private"), tmp.filePath("dest/private"));
+    QVERIFY2(r.ok, qPrintable(r.message));
+    QCOMPARE(QFileInfo(tmp.filePath("dest/private")).permissions() & ownerGroupOther, privateFolder);
+    QVERIFY(!present(tmp.filePath("src/private")));
+}
+
+void TstFileOps::failedCopyWithReadOnlyFolderLeavesNothing()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    for (const char *name : {"a", "b", "c", "d"}) {
+        QVERIFY(makeDir(tmp.filePath(QStringLiteral("src/tree/") + QLatin1String(name))));
+    }
+    QVERIFY(makeDir(tmp.filePath("dest")));
+    // The order a folder is listed in is the file system's own, so it is read
+    // here: the file that cannot be copied goes in the last folder, and the
+    // read only ones before it have been copied by the time it fails.
+    QStringList folders;
+    QDirIterator it(tmp.filePath("src/tree"), QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    while (it.hasNext()) {
+        folders << it.next();
+    }
+    QCOMPARE(folders.size(), 4);
+    for (const QString &folder : std::as_const(folders)) {
+        QVERIFY(writeFile(folder + QStringLiteral("/f.txt"), "f"));
+    }
+    const QString unreadable = folders.last() + QStringLiteral("/f.txt");
+    QVERIFY(QFile::setPermissions(unreadable, QFile::Permissions()));
+    if (QFile(unreadable).open(QIODevice::ReadOnly)) {
+        QSKIP("Runs as a user that can read any file, so the copy cannot be made to fail.");
+    }
+    for (const QString &folder : std::as_const(folders)) {
+        QVERIFY(QFile::setPermissions(folder, readOnlyFolder));
+    }
+
+    const FileOpResult r = FileOps::copyToFolder(tmp.filePath("src/tree"), tmp.filePath("dest"));
+    const bool left = present(tmp.filePath("dest/tree"));
+    // Writable again, or the temporary folder could not be cleared.
+    for (const QString &folder : std::as_const(folders)) {
+        QFile::setPermissions(folder, privateFolder);
+        QFile::setPermissions(tmp.filePath("dest/tree/") + QFileInfo(folder).fileName(), privateFolder);
+    }
+    QVERIFY(!r.ok);
+    QVERIFY(!left);
+}
+
+void TstFileOps::folderIsPrivateWhileCopying()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    QVERIFY(makeDir(tmp.filePath("src/tree")));
+    QVERIFY(makeDir(tmp.filePath("dest")));
+    const QByteArray pipe = QFile::encodeName(tmp.filePath("src/tree/pipe"));
+    QCOMPARE(::mkfifo(pipe.constData(), 0600), 0);
+
+    // Reading a named pipe waits for a writer, which holds the copy still
+    // half way. The thread becomes that writer, looks at the folder being
+    // made, and lets go. It never waits itself, so it cannot hang the test.
+    const QString copy = tmp.filePath("dest/tree");
+    std::atomic<bool> done = false;
+    std::atomic<int> seen = -1;
+    std::thread writer([&] {
+        while (!done) {
+            const int fd = ::open(pipe.constData(), O_WRONLY | O_NONBLOCK);
+            if (fd >= 0) {
+                if (seen < 0 && QFileInfo(copy).isDir()) {
+                    seen = int(QFileInfo(copy).permissions() & ownerGroupOther);
+                }
+                ::close(fd);
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+    });
+    FileOps::copyToFolder(tmp.filePath("src/tree"), tmp.filePath("dest"));
+    done = true;
+    writer.join();
+
+    QVERIFY2(seen >= 0, "The copy was never caught half way.");
+    QCOMPARE(QFile::Permissions(seen.load()), privateFolder);
+}
+
+void TstFileOps::linkToFolderAboveDestinationMoves()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    QVERIFY(makeDir(tmp.filePath("one")));
+    QVERIFY(makeDir(tmp.filePath("two")));
+    QVERIFY(QFile::link(tmp.path(), tmp.filePath("one/top")));
+
+    const FileOpResult copied = FileOps::copyToFolder(tmp.filePath("one/top"), tmp.filePath("two"));
+    QVERIFY2(copied.ok, qPrintable(copied.message));
+    QCOMPARE(QFileInfo(copied.path).readSymLink(), tmp.path());
+
+    const FileOpResult moved = FileOps::moveToFolder(tmp.filePath("one/top"), tmp.filePath("two"));
+    QVERIFY2(moved.ok, qPrintable(moved.message));
+    QCOMPARE(moved.path, tmp.filePath("two/top (2)"));
+    QCOMPARE(QFileInfo(moved.path).readSymLink(), tmp.path());
+    QVERIFY(!present(tmp.filePath("one/top")));
+}
+
+void TstFileOps::linkOnThePathToDestinationIsRefused()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    QVERIFY(makeDir(tmp.filePath("real/box")));
+    QVERIFY(QFile::link(tmp.filePath("real"), tmp.filePath("way")));
+
+    for (const char *into : {"way/box", "way"}) {
+        const FileOpResult r = FileOps::moveToFolder(tmp.filePath("way"), tmp.filePath(QLatin1String(into)));
+        QVERIFY(!r.ok);
+        QVERIFY(r.message.contains(QStringLiteral("into itself")));
+        QVERIFY(present(tmp.filePath("way")));
+    }
+}
+
+void TstFileOps::linkMovedAcrossFileSystemsStaysALink()
+{
+    QTemporaryDir here;
+    QTemporaryDir there(QStringLiteral("/dev/shm/draggables-test-XXXXXX"));
+    struct stat a = {};
+    struct stat b = {};
+    if (!here.isValid() || !there.isValid() || ::stat(QFile::encodeName(here.path()).constData(), &a) != 0
+        || ::stat(QFile::encodeName(there.path()).constData(), &b) != 0 || a.st_dev == b.st_dev) {
+        QSKIP("Needs /dev/shm to be a file system other than the temporary folder's.");
+    }
+    QVERIFY(writeFile(here.filePath("real.txt"), "kept"));
+    QVERIFY(QFile::link(here.filePath("real.txt"), here.filePath("link")));
+
+    const FileOpResult r = FileOps::moveToFolder(here.filePath("link"), there.path());
+    QVERIFY2(r.ok, qPrintable(r.message));
+    QVERIFY(QFileInfo(r.path).isSymLink());
+    QCOMPARE(QFileInfo(r.path).readSymLink(), here.filePath("real.txt"));
+    QVERIFY(!present(here.filePath("link")));
+    QCOMPARE(readFile(here.filePath("real.txt")), QByteArray("kept"));
 }
 
 QTEST_GUILESS_MAIN(TstFileOps)

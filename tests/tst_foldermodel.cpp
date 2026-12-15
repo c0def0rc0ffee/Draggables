@@ -456,6 +456,37 @@ private slots:
         QVERIFY2(refreshedSpy.size() <= 4, qPrintable(QString("too many refreshes: %1").arg(refreshedSpy.size())));
     }
 
+    /** <summary>A file that arrives while the list is being rebuilt is not missed, and the rebuilds then stop.</summary> */
+    void watch_fileArrivingDuringRefreshAppears()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        // A folder inside the temporary one: the model watches the parent as
+        // well, and anything another program puts in the shared temporary
+        // folder would count as a refresh here.
+        const QDir box(tmp.filePath("box"));
+        QVERIFY(box.mkpath("."));
+        FolderModel m;
+        m.setCoalesceMs(20);
+        m.setFolder(box.path());
+
+        // countChanged comes after the folder was read and before the refresh
+        // is over, which is where a file used to be lost.
+        bool made = false;
+        connect(&m, &FolderModel::countChanged, &m, [&] {
+            if (!made)
+                made = writeFile(box.filePath("second.txt"));
+        });
+        QVERIFY(writeFile(box.filePath("first.txt")));
+        QTRY_COMPARE_WITH_TIMEOUT(m.rowCount(), 2, 8000);
+        QVERIFY(made);
+
+        QTest::qWait(300);
+        QSignalSpy refreshedSpy(&m, &FolderModel::refreshed);
+        QTest::qWait(500);
+        QCOMPARE(refreshedSpy.size(), 0);
+    }
+
     /** <summary>Removing a file from the watched folder removes its row.</summary> */
     void watch_removedFileDisappears()
     {

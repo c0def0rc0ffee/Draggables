@@ -691,6 +691,55 @@ private Q_SLOTS:
         QCOMPARE(data.boxes.size(), 0);
     }
 
+    /** <summary>A hand edit put back to exactly what the program last wrote is still a change, and is applied.</summary> */
+    void watcherPicksUpEditPutBack()
+    {
+        const QString path = freshPathWithFolder();
+        auto model = makeModel();
+        BoxSettings settings(path);
+        settings.setCoalesceMs(50);
+        QVERIFY(settings.attach(model.get()));
+        model->add(QStringLiteral("/d/a"), QStringLiteral("Before"), 10, 10, 400, 300);
+        QVERIFY(settings.save());
+        const QByteArray own = readBytes(path);
+
+        QByteArray edited = own;
+        edited.replace("title=Before", "title=After");
+        writeText(path, edited);
+        QTRY_COMPARE_WITH_TIMEOUT(titlesOf(*model), QStringList({QStringLiteral("After")}), 8000);
+        writeText(path, own);
+        QTRY_COMPARE_WITH_TIMEOUT(titlesOf(*model), QStringList({QStringLiteral("Before")}), 8000);
+    }
+
+    /** <summary>Undoing a typo brings the boxes back and clears the error, and the next save keeps them and moves nothing aside.</summary> */
+    void watcherRecoversWhenTypoIsUndone()
+    {
+        const QString path = freshPathWithFolder();
+        auto model = makeModel();
+        BoxSettings settings(path);
+        settings.setCoalesceMs(50);
+        QVERIFY(settings.attach(model.get()));
+        model->add(QStringLiteral("/d/a"), QStringLiteral("Mine"), 10, 10, 400, 300);
+        QVERIFY(settings.save());
+        const QByteArray own = readBytes(path);
+
+        QByteArray typo = own;
+        typo.replace("width=400", "width=4oo");
+        // QSettings tells a changed file by its size and time. The typo keeps
+        // the size, so it must not land in the same clock tick as the save.
+        QTest::qWait(50);
+        writeText(path, typo);
+        QTRY_VERIFY_WITH_TIMEOUT(!settings.lastError().isEmpty(), 8000);
+        QCOMPARE(model->rowCount(), 0);
+        writeText(path, own);
+        QTRY_COMPARE_WITH_TIMEOUT(titlesOf(*model), QStringList({QStringLiteral("Mine")}), 8000);
+        QVERIFY(settings.lastError().isEmpty());
+
+        settings.setHidden(true);
+        QCOMPARE(BoxSettings::load(path).boxes.size(), 1);
+        QVERIFY(QDir(QFileInfo(path).absolutePath()).entryList({QStringLiteral("draggablesrc.broken-*")}, QDir::Files).isEmpty());
+    }
+
     /** <summary>titleAtBottom per box round trips through the file, reads as false when absent, and a value that is not a bool is an error (phase 7).</summary> */
     void titleAtBottomRoundTripsAndDefaults()
     {

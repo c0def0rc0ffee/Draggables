@@ -1,6 +1,6 @@
 /**
  * <summary>Implementation of the input region helper.</summary>
- * <remarks>See InputMask.h for why the region matters and why an empty list is ignored.</remarks>
+ * <remarks>See InputMask.h for why the region matters and what an empty list does.</remarks>
  */
 #include "InputMask.h"
 
@@ -35,7 +35,7 @@ void InputMask::setRects(const QVariantList &rects)
 
 void InputMask::apply()
 {
-    if (!m_window || m_rects.isEmpty()) {
+    if (!m_window) {
         return;
     }
 
@@ -46,7 +46,12 @@ void InputMask::apply()
             region += rect;
         }
     }
-    if (region.isEmpty() || region == m_lastRegion) {
+    if (region.isEmpty()) {
+        // An empty mask means the whole window takes input, so "nowhere" is
+        // one pixel off screen.
+        region = QRegion(-1, -1, 1, 1);
+    }
+    if (region == m_lastRegion) {
         return;
     }
 

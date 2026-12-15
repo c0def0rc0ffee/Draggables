@@ -8,7 +8,9 @@
  * Telling our own writes from the user's edits: the watcher fires for both,
  * so the bytes written are kept and a changed file that still equals them
  * is ours. That holds however late the event arrives and never swallows a
- * real edit, which a timer would.
+ * real edit, which a timer would. The bytes are forgotten as soon as the file
+ * is read back, so an edit undone to exactly what was last written still
+ * counts as a change.
  * </remarks>
  */
 #include "BoxSettings.h"
@@ -551,6 +553,10 @@ bool BoxSettings::attach(BoxListModel *model)
 
 bool BoxSettings::reload()
 {
+    // From here the model follows what is read, not what was last written. If
+    // the bytes were kept, undoing a hand edit would look like our own write
+    // and be ignored, and the next save would write over the undone file.
+    m_lastWritten.clear();
     const SettingsData data = load(m_path);
     if (data.error.isEmpty() && sameAsCurrent(data)) {
         // A file that says what the model already holds: nothing to redo,

@@ -99,6 +99,8 @@ single screen in a KDE Plasma 6 Wayland session.
 - [x] Appearance on a box's menu opens Boxes with that box chosen; the tray's left click, Settings on the menus and `draggables --settings` open Appearance. 01/12/2026, owner, installed 1.4.0 ("All works").
 - [x] Hiding and starting shows the When hiding ticks as before, and Start when I log in switches the session start on and off. 01/12/2026, owner, installed 1.4.0 ("All works").
 - [x] New box under the list makes a box near the middle of the screen with its title ready to type. 01/12/2026, owner, installed 1.4.0 ("All works").
+- [ ] New box, here or from the tray, while everything is hidden shows everything again and then makes the box, its title ready to type. (1.6.2)
+- [ ] Boxes: with another font chosen under Appearance, a box can be set to System font and keeps it. (1.6.2)
 - [x] Open settings file opens the settings file in a text editor; Close and Escape close the window. 01/12/2026, owner, installed 1.4.0 ("All works").
 - [x] From the keyboard alone: Tab reaches the section list, the arrows move through it, Control and Page Down or Page Up move between sections from anywhere. 01/12/2026, owner, installed 1.4.0 ("All works").
 - [x] The window reads well in a light and a dark colour scheme. 01/12/2026, owner, installed 1.4.0 ("All works").

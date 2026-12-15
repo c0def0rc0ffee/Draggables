@@ -118,11 +118,13 @@ public:
      * nothing done, when source already lies directly in destinationFolder.
      * A failure when source does not exist, destinationFolder is not a
      * folder, destinationFolder is source itself or inside it (compared by
-     * canonical path, so a symbolic link back into source is caught), or the file
+     * canonical path, so a symbolic link back into source is caught; a source
+     * that is itself a link is refused only when the destination's path runs
+     * through it, wherever it points), or the file
      * system refused and the copy fallback failed too. On a fallback failure
      * the source is left in place and any partial copy is removed.
      * </returns>
-     * <remarks>Tries a rename first; when that fails, moveByCopy does the rest.</remarks>
+     * <remarks>Tries a rename first; when that fails, moveByCopy does the rest. A symbolic link always arrives as a link, across file systems too.</remarks>
      */
     static FileOpResult moveToFolder(const QString &source, const QString &destinationFolder);
 
@@ -131,7 +133,7 @@ public:
      * <param name="source">Absolute path of the file or folder to copy.</param>
      * <param name="destinationFolder">Absolute path of the folder to copy it into.</param>
      * <returns>ok with the new path, which is never source. Fails as moveToFolder does, except that a source already in the folder is copied under a unique name.</returns>
-     * <remarks>A folder is copied recursively, hidden entries included. Symbolic links are copied as what they point at.</remarks>
+     * <remarks>A folder is copied recursively, hidden entries included, and each folder keeps its permissions. Symbolic links are recreated as links with the same target, never followed.</remarks>
      */
     static FileOpResult copyToFolder(const QString &source, const QString &destinationFolder);
 
@@ -140,6 +142,7 @@ public:
      * <param name="source">Absolute path of the file or folder.</param>
      * <param name="destination">Absolute path the entry should end up at; its parent must exist and it must not.</param>
      * <returns>ok with destination on success. On any failure during the copy the partial destination is removed, the source is untouched, and the message says what failed.</returns>
+     * <remarks>Files and folders keep their permissions; times and other attributes are not carried across.</remarks>
      */
     static FileOpResult moveByCopy(const QString &source, const QString &destination);
 

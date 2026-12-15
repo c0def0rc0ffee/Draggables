@@ -2,6 +2,29 @@
 
 One line per build, newest first. Dates are day, month, year.
 
+## 1.6.4, 15/12/2026
+
+- The release build's check of the `.deb` for files that must not ship now follows wildcards and names with spaces, and finds a match wherever it sits. Before, it could miss all three. Nothing in the program itself changed.
+
+## 1.6.3, 15/12/2026
+
+- The release build's check for entries that must not ship finds one wherever it sits in a zip. Before, one near the start of a very long listing was missed. Nothing in the program itself changed.
+
+## 1.6.2, 15/12/2026
+
+- A link to a folder, such as one to the home folder, can be moved between boxes. Before, it was refused as a move into itself.
+- A link to a file moved to another drive stays a link. Before, it was replaced by a copy of the file.
+- A file that arrives while a box is refreshing is no longer missed.
+- New box while everything is hidden shows everything again first, where before the new box was made out of sight and took the keyboard.
+- A box can be given the system font when Appearance names another. A box with a font of its own no longer loses it when something else about its look is changed in the settings window.
+
+## 1.6.1, 15/12/2026
+
+- Undoing a hand edit of the settings file is now picked up. Before, it was ignored, and after a typo the next change could save a file with no boxes.
+- With no boxes, the whole desktop takes clicks again. Before, the place of the last box removed went on catching them, as did the whole screen after a start with a settings file that could not be read.
+- A folder moved to another drive keeps its permissions, so a private folder stays private.
+- The release build's search of the program for a home path no longer misses one that comes early in the file.
+
 ## 1.6.0, 02/12/2026
 
 - Draggables looks once a day for a new release on GitHub and offers it in a notification, in About in the settings window and in the tray entry's menu. Update now installs it and restarts Draggables: from the release zip with no password, or from the `.deb` through the desktop's password prompt. Every download is checked against the release's checksums first, and a copy installed any other way is only told. "Look for a new version once a day", under Updates in About, switches it off.

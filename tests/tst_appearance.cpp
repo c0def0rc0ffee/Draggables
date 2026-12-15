@@ -534,6 +534,37 @@ private Q_SLOTS:
         QCOMPARE(d.boxes.size(), 1);
         QCOMPARE(d.boxes.at(0).look.titleColour, QStringLiteral("#DdEeFf"));
     }
+
+    /** <summary>A box set to the system font has it over a default of another font, and keeps it through the settings file.</summary> */
+    void systemFontOverridesTheDefaultFamily()
+    {
+        Appearance custom = Appearance::systemDefaults();
+        custom.fontFamily = QStringLiteral("Example Sans");
+        Appearance own;
+        own.fontFamily = QStringLiteral("(system)");
+        QVERIFY(!own.isEmpty());
+        // Empty is what the drawing takes as the system font.
+        QCOMPARE(own.resolved(custom).fontFamily, QString());
+        QCOMPARE(Appearance::fromMap(own.toMap()), own);
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("draggablesrc"));
+        SettingsData data;
+        data.defaults = custom;
+        Box box;
+        box.folder = QStringLiteral("/example/a");
+        box.title = QStringLiteral("A");
+        box.rect = QRect(10, 10, 300, 200);
+        box.look = own;
+        data.boxes.append(box);
+        QVERIFY(BoxSettings::save(path, data));
+        const SettingsData read = BoxSettings::load(path);
+        QVERIFY2(read.error.isEmpty(), qPrintable(read.error));
+        QCOMPARE(read.boxes.size(), 1);
+        QCOMPARE(read.boxes.at(0).look, own);
+        QCOMPARE(read.defaults.fontFamily, QStringLiteral("Example Sans"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TstAppearance)

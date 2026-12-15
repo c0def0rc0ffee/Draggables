@@ -34,7 +34,8 @@
  *   bodyOpacity=0.55        program's own default used when absent
  *   titleColour=#292e38
  *   titleOpacity=0.85
- *   fontFamily=             empty means the system font
+ *   fontFamily=             empty means the system font; in a box, (system) means it
+ *                           and empty follows General
  *   fontSize=10             points, 6 to 72
  *   fontBold=true
  *   borderColour=#ffffff    milestone 6 (PLAN.md section 15.6): the border, drawn
@@ -69,7 +70,9 @@
  * must be true or false; hidePanels must be whole numbers from 1 up separated
  * by single or repeated spaces, and is written back with single spaces in the
  * order given, duplicates kept as written (PLAN.md section 13, phase 14). Empty text for
- * a colour or a family means unset (follow the defaults; the system font).
+ * a colour or a family means unset (follow the defaults; the system font). A
+ * fontFamily of "(system)" in a box is the system font by choice, which a
+ * default of another font does not change.
  * checkForUpdates must be true or false. skippedUpdate is the one key that is
  * never an error: a value that does not read as a version (UpdateRules::parseVersion)
  * is treated as absent, and the key is written only while a version is held,
@@ -130,7 +133,8 @@ struct SettingsData
  * options updated, unless the file says exactly what the model already
  * holds, in which case nothing is touched. The instance's own writes are
  * told apart from the user's by content: the bytes last written are kept
- * and a file that still holds them is not a change. If the file goes
+ * and a file that still holds them is not a change, until the file is next
+ * read back, so a hand edit that is undone is applied too. If the file goes
  * missing it is written again on the next change. The watcher covers the
  * file's folder as well as the file, because editors replace a file rather
  * than write into it. Destroying the instance writes any pending save.
@@ -346,7 +350,7 @@ private:
     bool m_applying = false;
     /** <summary>True when the last read failed, so the next save renames the malformed file aside before writing.</summary> */
     bool m_loadFailed = false;
-    /** <summary>The bytes of the file as this instance last wrote them, to recognise its own writes.</summary> */
+    /** <summary>The bytes of the file as this instance last wrote them, to recognise its own writes. Empty once the file has been read back, until the next save.</summary> */
     QByteArray m_lastWritten;
     QFileSystemWatcher m_watcher;
     QTimer m_reloadTimer;

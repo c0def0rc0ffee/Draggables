@@ -30,7 +30,7 @@
 - Appearance sets body colour and opacity, title bar colour and opacity, the border's colour, opacity and width, the title font and the title bar's height for every box. The file names under the icons follow the title font. A box too short for a taller title bar grows to fit, keeping its top edge.
 - Boxes gives any one box its own look. Appearance on a box's menu opens it with that box chosen.
 - About shows the version, and under Updates whether a newer one is out.
-- New box, under the sections, makes a box.
+- New box, under the sections, makes a box. If everything is hidden it is shown again first, here and from the tray entry.
 
 ## Updates
 

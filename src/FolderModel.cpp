@@ -2,8 +2,9 @@
  * <summary>Implementation of FolderModel.</summary>
  * <remarks>
  * QFileSystemWatcher forgets a path once it is removed, so rewatch() runs
- * after every refresh and adds back whatever now exists of the folder and
- * its parent. The parent watch is what notices the folder itself being
+ * at the start of every refresh and adds back whatever now exists of the
+ * folder and its parent. It runs before the folder is read, not after, so a
+ * change that comes while it is being read is reported and read next time. The parent watch is what notices the folder itself being
  * removed or created. MIME types come from QMimeDatabase, matched on the
  * content as well as the name so a file without a suffix still gets a
  * sensible icon; a folder is always "inode/directory" without asking.
@@ -107,6 +108,7 @@ void FolderModel::refresh()
         return;
     }
     m_refreshPending = false;
+    rewatch();
     const bool nowMissing = m_folder.isEmpty() || !QFileInfo(m_folder).isDir();
     const int oldCount = m_entries.size();
 
@@ -121,7 +123,6 @@ void FolderModel::refresh()
     if (oldCount != m_entries.size()) {
         Q_EMIT countChanged();
     }
-    rewatch();
     Q_EMIT refreshed();
 }
 

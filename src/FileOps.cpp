@@ -4,7 +4,9 @@
  * QFile::rename already falls back to copy and remove for a single file
  * across devices, but not for a folder, so moveToFolder tries QDir::rename
  * (which renames either kind within one file system) and then moveByCopy
- * for whatever that refused. The recursive copy walks with QDirIterator
+ * for whatever that refused. A symbolic link is the exception: QFile::rename
+ * would replace a link with a copy of the file it points at when the move
+ * crosses devices, so a link goes through renameLink. The recursive copy walks with QDirIterator
  * including hidden entries and system files, because a folder the user
  * drags is expected to arrive whole. Messages name entries by file name
  * only, so a message can be shown in a log or a screenshot without leaking
@@ -24,6 +26,9 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+
+#include <cstdio>
+#include <fcntl.h>
 
 namespace
 {
@@ -66,6 +71,35 @@ bool isSameOrInside(const QString &folder, const QString &candidate)
 }
 
 /**
+ * <summary>Whether putting an entry in a folder would put it inside itself.</summary>
+ * <param name="info">The entry.</param>
+ * <param name="destinationFolder">Path of the folder it is to go in.</param>
+ * <returns>For a real folder, isSameOrInside. For a link, true only when the destination's own path runs through the link. False for a file.</returns>
+ * <remarks>A link is moved and copied as a link, never followed, so where it points does not matter: a link to the home folder may go in any folder under it.</remarks>
+ */
+bool goesIntoItself(const QFileInfo &info, const QString &destinationFolder)
+{
+    if (info.isSymLink()) {
+        const QString link = info.absoluteFilePath();
+        const QString folder = QDir::cleanPath(QFileInfo(destinationFolder).absoluteFilePath());
+        return folder == link || folder.startsWith(link + QLatin1Char('/'));
+    }
+    return info.isDir() && isSameOrInside(info.absoluteFilePath(), destinationFolder);
+}
+
+/**
+ * <summary>Renames a symbolic link within one file system, and does nothing else.</summary>
+ * <param name="link">Absolute path of the link.</param>
+ * <param name="target">Absolute path it should have.</param>
+ * <returns>True when renamed. False when refused, across devices for example, with nothing changed.</returns>
+ * <remarks>RENAME_NOREPLACE, so an entry that has appeared at target is never written over. A file system without it refuses, and the caller's fallback recreates the link.</remarks>
+ */
+bool renameLink(const QString &link, const QString &target)
+{
+    return ::renameat2(AT_FDCWD, QFile::encodeName(link).constData(), AT_FDCWD, QFile::encodeName(target).constData(), RENAME_NOREPLACE) == 0;
+}
+
+/**
  * <summary>Whether anything, a dangling symbolic link included, sits at a path.</summary>
  * <param name="path">Absolute path.</param>
  * <returns>True when exists() or isSymLink() is true; exists() alone follows links and reports a dangling one as free.</returns>
@@ -80,10 +114,11 @@ bool occupied(const QString &path)
  * <summary>Copies a file or a whole folder tree to a path that does not exist yet.</summary>
  * <param name="source">Absolute path of the file or folder to copy.</param>
  * <param name="destination">Absolute path to create; its parent must exist.</param>
+ * <param name="made">Set to true once a folder has been created, and never to false. After a failure, only then is there anything of ours at destination to remove: a file or link that fails leaves nothing, and a folder that could not be created is someone else's, put there since the caller looked.</param>
  * <returns>Empty on success, otherwise the message for the first failure.</returns>
- * <remarks>Recurses into folders, hidden entries included, and stops at the first failure, leaving whatever was copied so far for the caller to remove. A symbolic link is recreated as a link with the same target text, never followed, so a link to a large folder does not become a copy of it and a loop cannot form.</remarks>
+ * <remarks>Recurses into folders, hidden entries included, and stops at the first failure, leaving whatever was copied so far for the caller to remove. Every folder is made open to the owner alone, so nothing in it can be read by others while the copy runs and a failed copy can always be removed; copyFolderPermissions gives them their own permissions once the whole copy has succeeded. A symbolic link is recreated as a link with the same target text, never followed, so a link to a large folder does not become a copy of it and a loop cannot form.</remarks>
  */
-QString copyTree(const QString &source, const QString &destination)
+QString copyTree(const QString &source, const QString &destination, bool *made)
 {
     const QFileInfo info(source);
     if (info.isSymLink()) {
@@ -98,18 +133,39 @@ QString copyTree(const QString &source, const QString &destination)
         }
         return {};
     }
-    if (!QDir().mkpath(destination)) {
+    if (!QDir().mkdir(destination, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner)) {
         return QStringLiteral("Could not create the folder \"%1\".").arg(info.fileName());
     }
+    *made = true;
     QDirIterator it(source, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
     while (it.hasNext()) {
         const QFileInfo entry(it.next());
-        const QString message = copyTree(entry.absoluteFilePath(), destination + QLatin1Char('/') + entry.fileName());
+        const QString message = copyTree(entry.absoluteFilePath(), destination + QLatin1Char('/') + entry.fileName(), made);
         if (!message.isEmpty()) {
             return message;
         }
     }
     return {};
+}
+
+/**
+ * <summary>Gives every folder of a finished copy the permissions of the folder it was copied from.</summary>
+ * <param name="source">Absolute path of the entry that was copied; anything but a real folder needs nothing.</param>
+ * <param name="destination">Absolute path of its copy.</param>
+ * <remarks>Deepest folders first, since a folder that may not be entered would shut out the ones inside it. Files already have theirs from QFile::copy, and links have none. A file system that keeps no permissions refuses the change; that is not a failure, as it is not for a file.</remarks>
+ */
+void copyFolderPermissions(const QString &source, const QString &destination)
+{
+    const QFileInfo info(source);
+    if (info.isSymLink() || !info.isDir()) {
+        return;
+    }
+    QDirIterator it(source, QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::NoSymLinks);
+    while (it.hasNext()) {
+        const QFileInfo entry(it.next());
+        copyFolderPermissions(entry.absoluteFilePath(), destination + QLatin1Char('/') + entry.fileName());
+    }
+    QFile::setPermissions(destination, info.permissions());
 }
 
 /**
@@ -164,7 +220,7 @@ FileOpResult FileOps::moveToFolder(const QString &source, const QString &destina
     if (!QFileInfo(destinationFolder).isDir()) {
         return failure(QStringLiteral("The destination folder for \"%1\" is missing.").arg(info.fileName()));
     }
-    if (info.isDir() && isSameOrInside(info.absoluteFilePath(), destinationFolder)) {
+    if (goesIntoItself(info, destinationFolder)) {
         return failure(QStringLiteral("\"%1\" cannot be moved into itself.").arg(info.fileName()));
     }
     const QString destDir = QFileInfo(destinationFolder).absoluteFilePath();
@@ -174,7 +230,7 @@ FileOpResult FileOps::moveToFolder(const QString &source, const QString &destina
         return success(info.absoluteFilePath());
     }
     const QString target = destDir + QLatin1Char('/') + uniqueName(destDir, info.fileName());
-    if (QDir().rename(info.absoluteFilePath(), target)) {
+    if (info.isSymLink() ? renameLink(info.absoluteFilePath(), target) : QDir().rename(info.absoluteFilePath(), target)) {
         return success(target);
     }
     const FileOpResult fallback = moveByCopy(info.absoluteFilePath(), target);
@@ -193,16 +249,20 @@ FileOpResult FileOps::copyToFolder(const QString &source, const QString &destina
     if (!QFileInfo(destinationFolder).isDir()) {
         return failure(QStringLiteral("The destination folder for \"%1\" is missing.").arg(info.fileName()));
     }
-    if (info.isDir() && isSameOrInside(info.absoluteFilePath(), destinationFolder)) {
+    if (goesIntoItself(info, destinationFolder)) {
         return failure(QStringLiteral("\"%1\" cannot be copied into itself.").arg(info.fileName()));
     }
     const QString destDir = QFileInfo(destinationFolder).absoluteFilePath();
     const QString target = destDir + QLatin1Char('/') + uniqueName(destDir, info.fileName());
-    const QString message = copyTree(info.absoluteFilePath(), target);
+    bool made = false;
+    const QString message = copyTree(info.absoluteFilePath(), target, &made);
     if (!message.isEmpty()) {
-        removeTree(target);
+        if (made) {
+            removeTree(target);
+        }
         return failure(message);
     }
+    copyFolderPermissions(info.absoluteFilePath(), target);
     return success(target);
 }
 
@@ -219,11 +279,15 @@ FileOpResult FileOps::moveByCopy(const QString &source, const QString &destinati
     if (!QFileInfo(dest.absolutePath()).isDir()) {
         return failure(QStringLiteral("The destination folder for \"%1\" is missing.").arg(info.fileName()));
     }
-    const QString message = copyTree(info.absoluteFilePath(), destination);
+    bool made = false;
+    const QString message = copyTree(info.absoluteFilePath(), destination, &made);
     if (!message.isEmpty()) {
-        removeTree(destination);
+        if (made) {
+            removeTree(destination);
+        }
         return failure(message);
     }
+    copyFolderPermissions(info.absoluteFilePath(), destination);
     if (!removeTree(info.absoluteFilePath())) {
         return failure(QStringLiteral("\"%1\" was copied in full, but some of the original could not be removed and is still there.").arg(info.fileName()));
     }

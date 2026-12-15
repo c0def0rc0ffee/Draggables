@@ -28,10 +28,10 @@
  * <summary>QML element that keeps one window's input region equal to a list of rectangles.</summary>
  * <remarks>
  * Rectangles are in window coordinates and are rounded outwards to whole
- * pixels. An empty list is treated as "not ready yet" and changes nothing:
- * an empty mask would mean the whole window takes input, the opposite of
- * what an empty list suggests. Hiding every box (phase 4) therefore passes a
- * one pixel rectangle off screen, not an empty list. The timings are the
+ * pixels. An empty list, or one with no usable rectangle, means no part of
+ * the window takes input. It is sent as one pixel off screen, because an
+ * empty mask would mean the whole window takes input; so the desktop stays
+ * reachable with no boxes, at the start or once the last is removed. The timings are the
  * cost of the setMask call itself in this process; what the compositor does
  * afterwards is not visible from here.
  * </remarks>
@@ -43,7 +43,7 @@ class InputMask : public QObject
 
     /** <summary>The window whose input region is managed.</summary> */
     Q_PROPERTY(QQuickWindow *window READ window WRITE setWindow NOTIFY windowChanged)
-    /** <summary>Rectangles, in window coordinates, that should take pointer input.</summary> */
+    /** <summary>Rectangles, in window coordinates, that should take pointer input. Empty means none of the window does.</summary> */
     Q_PROPERTY(QVariantList rects READ rects WRITE setRects NOTIFY rectsChanged)
     /** <summary>How many times a mask has been sent to the compositor since start.</summary> */
     Q_PROPERTY(int applyCount READ applyCount NOTIFY applied)
@@ -56,7 +56,7 @@ class InputMask : public QObject
 
 public:
     /**
-     * <summary>Creates a mask that does nothing until it has a window and at least one rectangle.</summary>
+     * <summary>Creates a mask that does nothing until it has a window; with a window and no rectangles, no part of it takes input.</summary>
      * <param name="parent">Usual QObject parent.</param>
      */
     explicit InputMask(QObject *parent = nullptr);

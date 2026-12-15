@@ -245,7 +245,7 @@ ApplicationWindow {
 
         /**
          * <summary>The look for this editor, resolved.</summary>
-         * <returns>boxModel.defaults for the defaults; for a box, its own fields over the defaults.</returns>
+         * <returns>boxModel.defaults for the defaults; for a box, its own fields over the defaults. A box always gets a fontFamily, boxModel.systemFont when neither names one, since the defaults leave the key out for the system font.</returns>
          */
         function resolvedLook() {
             const d = boxModel.defaults;
@@ -255,6 +255,7 @@ ApplicationWindow {
             const r = {};
             for (const k in d)
                 r[k] = (k in own) ? own[k] : d[k];
+            r.fontFamily = own.fontFamily || d.fontFamily || boxModel.systemFont;
             return r;
         }
 
@@ -265,7 +266,8 @@ ApplicationWindow {
             follow.checked = editor.boxId !== 0 && Object.keys(boxModel.look(editor.boxId)).length === 0;
             bodyOpacity.value = editor.shown.bodyOpacity;
             titleOpacity.value = editor.shown.titleOpacity;
-            const fam = editor.shown.fontFamily || "";
+            // The system font is the list's first entry, not a family in it.
+            const fam = editor.shown.fontFamily === boxModel.systemFont ? "" : editor.shown.fontFamily || "";
             let idx = fontFamily.model.indexOf(fam);
             if (idx < 0 && fam !== "") {
                 fontFamily.model = fontFamily.model.concat([fam]);
@@ -294,7 +296,8 @@ ApplicationWindow {
                 bodyOpacity: bodyOpacity.value,
                 titleColour: editor.shown.titleColour,
                 titleOpacity: titleOpacity.value,
-                fontFamily: fontFamily.currentIndex === 0 ? "" : fontFamily.currentText,
+                // Said outright for a box, or it would follow the default's font.
+                fontFamily: fontFamily.currentIndex !== 0 ? fontFamily.currentText : editor.boxId !== 0 ? boxModel.systemFont : "",
                 fontSize: fontSize.value,
                 fontBold: fontBold.checked,
                 borderColour: editor.shown.borderColour,

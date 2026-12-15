@@ -158,7 +158,7 @@ Window {
     }
 
     /**
-     * <summary>Adds a box at a point with a fresh folder under Draggables in the home folder, and starts its rename.</summary>
+     * <summary>Adds a box at a point with a fresh folder under Draggables in the home folder, and starts its rename. Shows everything first if it is hidden, as a new box that cannot be seen would still take the keyboard.</summary>
      * <param name="x">Surface x for the box's top left.</param>
      * <param name="y">Surface y for the box's top left.</param>
      */
@@ -169,6 +169,7 @@ Window {
             root.showMessage("The folder for the new box could not be created.");
             return;
         }
+        settings.hidden = false;
         const id = boxModel.add(folder, title, x, y, 360, 240);
         root.renameRequested(id);
     }

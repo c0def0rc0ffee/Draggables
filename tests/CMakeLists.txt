@@ -38,3 +38,14 @@ qt_add_executable(tst_trayclicks tst_trayclicks.cpp)
 target_link_libraries(tst_trayclicks PRIVATE draggables-tray Qt6::Test)
 add_test(NAME tst_trayclicks COMMAND tst_trayclicks)
 set_tests_properties(tst_trayclicks PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The input region, which needs Qt Quick for the window it is set on. InputMask
+# belongs to the program, not to a library, so its source is compiled in here.
+qt_add_executable(tst_inputmask tst_inputmask.cpp "${CMAKE_SOURCE_DIR}/src/InputMask.cpp" "${CMAKE_SOURCE_DIR}/src/InputMask.h")
+target_include_directories(tst_inputmask PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_link_libraries(tst_inputmask PRIVATE Qt6::Quick Qt6::Test)
+add_test(NAME tst_inputmask COMMAND tst_inputmask)
+set_tests_properties(tst_inputmask PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The release build's own search of the program for a home path.
+add_test(NAME tst_leakgate COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tst_leakgate.sh" "${CMAKE_SOURCE_DIR}/build-zip.sh")

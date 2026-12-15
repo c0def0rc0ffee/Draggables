@@ -70,16 +70,59 @@ build_release() {
 # <remarks>
 # The house rules gate reads text files only, so a binary needs its own
 # check. The home path and host name are taken from the machine at build time
-# and never written here.
+# and never written here. The text is held whole and searched by the shell, not
+# piped to grep -q: grep stops at the first match, which kills the program
+# feeding it, and under pipefail that failure read as "nothing found". A file
+# that cannot be read stops the build. tests/tst_leakgate.sh covers this.
 # </remarks>
 assert_binary_clean() {
-    local file="$1" needle
+    local file="$1" needle text
+    text="$(strings "$file")" || die "$(basename "$file") could not be searched for a home path: refusing to package"
     for needle in "$HOME" "$(hostname)"; do
         [ -n "$needle" ] || continue
-        if strings "$file" | command grep -qF -- "$needle"; then
+        if [[ "$text" == *"$needle"* ]]; then
             die "$(basename "$file") carries a home path or host name: refusing to package"
         fi
     done
+}
+
+# <summary>Fails the build if a zip holds a backslash path, a .git folder or node_modules.</summary>
+# <param name="$1">The zip to list.</param>
+# <remarks>
+# The listing is held whole for the reason given at assert_binary_clean: piped
+# to grep -q, a bad entry early in a very long listing read as none. A zip
+# that cannot be listed stops the build. tests/tst_leakgate.sh covers this.
+# </remarks>
+assert_entries_clean() {
+    local z="$1" list
+    list="$(unzip -l "$z")" || die "$(basename "$z") could not be listed: refusing to package"
+    if [[ "$list" == *\\* || "$list" == *.git/* || "$list" == *node_modules/* ]]; then
+        die "bad entries in $z: backslashes, .git or node_modules"
+    fi
+}
+
+# <summary>Fails the build if a .deb holds a locally excluded name, or one that looks like a secret.</summary>
+# <param name="$1">The .deb to list.</param>
+# <remarks>
+# Uses the global local_patterns, matched against each part of each path as
+# assert_zip_clean does, so a pattern with a wildcard works. The names come
+# from the package's own tar, since dpkg-deb -c puts them after other columns
+# and a name with a space in it could not be told apart. They are held whole
+# for the reason given at assert_binary_clean. A package that cannot be listed
+# stops the build. tests/tst_leakgate.sh covers this.
+# </remarks>
+assert_deb_clean() {
+    local deb="$1" paths comp pat clean hits
+    paths="$(dpkg-deb --fsys-tarfile "$deb" | tar -tf -)" || die "$(basename "$deb") could not be listed: refusing to package"
+    while IFS= read -r comp; do
+        for pat in "${local_patterns[@]}"; do
+            clean="${pat%/}"; clean="${clean#/}"
+            # shellcheck disable=SC2053
+            [[ "$comp" == $clean ]] && die "locally excluded entry in the .deb: $comp"
+        done
+    done < <(tr '/' '\n' <<< "$paths" | sort -u)
+    hits="$(command grep -iE 'cred|secret|passw|token|\.env|\.pem|\.key|sftp' <<< "$paths" || true)"
+    [ -z "$hits" ] || { echo "$hits"; die "secret looking entries in the .deb"; }
 }
 
 # Stray files in the project folder: excluded from both zips, never deleted,
@@ -409,9 +452,7 @@ echo
 for z in "$dist_zip" "$git_zip"; do
     unzip -t "$z" >/dev/null || die "corrupt zip: $z"
     assert_zip_clean "$z"
-    if unzip -l "$z" | grep -qE '\\|\.git/|node_modules/'; then
-        die "bad entries in $z: backslashes, .git or node_modules"
-    fi
+    assert_entries_clean "$z"
     hits="$(unzip -l "$z" | grep -iE 'cred|secret|passw|token|\.env|\.pem|\.key|sftp' | grep -viE 'example|AuthToken|PasswordSec' || true)"
     [ -n "$hits" ] && { echo "$hits"; die "secret looking entries in $z"; }
     echo "Built: $(basename "$z") ($(du -k "$z" | cut -f1) KB, $(unzip -l "$z" | tail -1 | awk '{print $2}') entries)"
@@ -425,13 +466,7 @@ if [ -n "$deb_file" ]; then
     echo "$deb_list" | command grep -q "\./usr/share/applications/$SLUG.desktop\$" || die ".deb does not contain its launcher entry"
 echo "$deb_list" | command grep -q "\./usr/share/icons/hicolor/scalable/apps/$SLUG.svg\$" || die ".deb does not contain its icon"
     [ "$(dpkg-deb -f "$deb_file" Version)" = "$next" ] || die ".deb version does not match $next"
-    for pat in "${local_patterns[@]}"; do
-        clean="${pat%/}"; clean="${clean#/}"
-        echo "$deb_list" | awk '{print $NF}' | tr '/' '\n' | command grep -qxF -- "$clean" && die "locally excluded entry in the .deb: $clean"
-    done
-    if echo "$deb_list" | command grep -iE 'cred|secret|passw|token|\.env|\.pem|\.key|sftp' >/dev/null; then
-        die "secret looking entries in the .deb"
-    fi
+    assert_deb_clean "$deb_file"
     echo "Built: $(basename "$deb_file") ($(du -k "$deb_file" | cut -f1) KB, $(echo "$deb_list" | command grep -vc '/$') files)"
 fi
 
